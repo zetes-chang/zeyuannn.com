@@ -10,6 +10,7 @@ const remapLegacyPath = (pathname) => {
   const normalized = normalizePath(pathname)
   if (normalized === '/microgame') return '/interring'
   if (normalized === '/tapsonics') return '/tapsonic'
+  if (normalized === '/emotutor' || normalized === '/emotep') return '/emotech'
   return normalized
 }
 

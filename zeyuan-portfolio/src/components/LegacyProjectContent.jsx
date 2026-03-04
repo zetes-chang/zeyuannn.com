@@ -20,11 +20,14 @@ const normalizeLegacyRoute = (path) => {
   const normalized = normalizePath(path)
   if (normalized === '/microgame') return '/interring'
   if (normalized === '/tapsonics') return '/tapsonic'
+  if (normalized === '/emotep') return '/emotech'
+  if (normalized === '/emotutor') return '/emotech'
   return normalized
 }
 const toLegacySourceSlug = (slug) => {
   if (slug === 'interring') return 'microgame'
   if (slug === 'tapsonic') return 'tapsonics'
+  if (slug === 'emotech') return 'emotutor'
   return slug
 }
 const toNormalizedHrefPath = (value) => {
@@ -134,7 +137,12 @@ export default function LegacyProjectContent({ path }) {
 
         const doc = new DOMParser().parseFromString(text, 'text/html')
         const mainContent = doc.querySelector('#page .main-content') || doc.querySelector('.main-content')
-        if (!mainContent) return
+        if (!mainContent) {
+          setHtml(
+            `<div class="legacy-missing"><h2>Page Source Missing</h2><p>Could not parse page source at <code>${sourcePath}</code>. Check that this file exists and includes <code>.main-content</code>.</p></div>`
+          )
+          return
+        }
 
         mainContent.querySelectorAll('script').forEach((node) => node.remove())
         mainContent.querySelectorAll('.sqs-block-horizontalrule, hr').forEach((node) => node.remove())
