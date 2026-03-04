@@ -1,0 +1,5 @@
+.DS_Store
+.playwright-cli/
+zeyuan-portfolio/node_modules/
+zeyuan-portfolio/dist/
+zeyuan-portfolio/output/

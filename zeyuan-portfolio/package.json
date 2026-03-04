@@ -1,0 +1,23 @@
+{
+  "name": "zeyuan-portfolio",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "postbuild": "npm run optimize:assets -- dist",
+    "optimize:assets": "node scripts/optimize-assets.mjs",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^4.3.4",
+    "@vitejs/plugin-react-swc": "^4.2.3",
+    "sharp": "^0.34.4",
+    "vite": "^5.4.10"
+  }
+}
