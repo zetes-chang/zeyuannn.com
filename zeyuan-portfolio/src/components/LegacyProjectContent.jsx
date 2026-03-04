@@ -16,6 +16,17 @@ const isSpecialHref = (value) =>
   value.startsWith('data:')
 const toPathHref = (url) => `${url.pathname}${url.search}${url.hash}`
 const toLegacySlug = (path) => path.replace(/^\/+/, '') || 'home'
+const normalizeLegacyRoute = (path) => {
+  const normalized = normalizePath(path)
+  if (normalized === '/microgame') return '/interring'
+  if (normalized === '/tapsonics') return '/tapsonic'
+  return normalized
+}
+const toLegacySourceSlug = (slug) => {
+  if (slug === 'interring') return 'microgame'
+  if (slug === 'tapsonic') return 'tapsonics'
+  return slug
+}
 const toNormalizedHrefPath = (value) => {
   if (!value) return null
   try {
@@ -95,18 +106,23 @@ const toLocalWebpPath = (value) => {
 export default function LegacyProjectContent({ path }) {
   const [html, setHtml] = useState('')
   const contentRef = useRef(null)
-  const isChartingPage = path === '/charting-3'
-  const isHedgingPage = path === '/hedging-asset-loan-origination'
-  const isSiriPage = path === '/siri'
-  const isWordsPage = path === '/words-matters'
-  const isFadedPage = path === '/faded'
-  const isBmwPage = path === '/bmw'
+  const normalizedPath = normalizeLegacyRoute(path)
+  const isChartingPage = normalizedPath === '/charting-3'
+  const isHedgingPage = normalizedPath === '/hedging-asset-loan-origination'
+  const isSiriPage = normalizedPath === '/siri'
+  const isWordsPage = normalizedPath === '/words-matters'
+  const isFadedPage = normalizedPath === '/faded'
+  const isBmwPage = normalizedPath === '/bmw'
+  const isEmotechPage = normalizedPath === '/emotech'
+  const isInterringPage = normalizedPath === '/interring'
+  const isTapsonicPage = normalizedPath === '/tapsonic'
 
   useEffect(() => {
     let cancelled = false
-    const slug = toLegacySlug(path)
-    const sourcePath = `/site-pages/${slug}/index.html`
-    const sourceBase = new URL(`/site-pages/${slug}/`, window.location.origin)
+    const slug = toLegacySlug(normalizedPath)
+    const sourceSlug = toLegacySourceSlug(slug)
+    const sourcePath = `/site-pages/${sourceSlug}/index.html`
+    const sourceBase = new URL(`/site-pages/${sourceSlug}/`, window.location.origin)
 
     fetch(sourcePath)
       .then((res) => {
@@ -226,7 +242,7 @@ export default function LegacyProjectContent({ path }) {
           if (value.startsWith('//')) return value
           if (value.startsWith('/')) {
             if (value.startsWith('/site-pages/')) return value
-            if (value.startsWith(`/${slug}/`)) return `/site-pages${value}`
+            if (value.startsWith(`/${sourceSlug}/`)) return `/site-pages${value}`
             return value
           }
           if (isAbsoluteUrl(value)) return value
@@ -740,6 +756,303 @@ export default function LegacyProjectContent({ path }) {
           })
         }
 
+        if (slug === 'interring') {
+          const normalizeInterringHeading = (value = '') =>
+            value
+              .replace(/\s*[—–-]+\s*$/, '')
+              .replace(/\s+/g, ' ')
+              .trim()
+              .toLowerCase()
+
+          const heroHeading = Array.from(mainContent.querySelectorAll('h1, h2')).find((node) =>
+            normalizeInterringHeading(node.textContent || '').includes('towards understanding design micro-games')
+          )
+
+          const heroLogoImage = Array.from(mainContent.querySelectorAll('.sqs-block-image img')).find((img) => {
+            const refs = `${img.getAttribute('src') || ''} ${img.getAttribute('data-src') || ''} ${
+              img.getAttribute('data-image') || ''
+            }`.toLowerCase()
+            return refs.includes('logo_s.png')
+          })
+
+          if (heroHeading) {
+            const cleanedHeroTitle = (heroHeading.textContent || '')
+              .replace(/\s+/g, ' ')
+              .trim()
+              .replace(/^interrings\s*:/i, 'Interring:')
+              .replace(/^interrings\b/i, 'Interring')
+            if (cleanedHeroTitle) heroHeading.textContent = cleanedHeroTitle
+            heroHeading.classList.add('interring-main-title')
+
+            if (!heroHeading.parentElement?.querySelector('.interring-hero-title-row')) {
+              const titleRow = doc.createElement('div')
+              titleRow.className = 'interring-hero-title-row'
+              heroHeading.insertAdjacentElement('beforebegin', titleRow)
+              titleRow.appendChild(heroHeading)
+
+              if (heroLogoImage) {
+                const logoFigure = doc.createElement('figure')
+                logoFigure.className = 'interring-hero-logo'
+
+                const logoImage = doc.createElement('img')
+                const logoSrc =
+                  heroLogoImage.getAttribute('src') ||
+                  heroLogoImage.getAttribute('data-src') ||
+                  heroLogoImage.getAttribute('data-image') ||
+                  ''
+                const logoSrcSet = heroLogoImage.getAttribute('srcset')
+                const logoSizes = heroLogoImage.getAttribute('sizes')
+                const logoAlt = (heroLogoImage.getAttribute('alt') || '').trim() || 'Chi 2021 logo'
+
+                if (logoSrc) logoImage.setAttribute('src', logoSrc)
+                if (logoSrcSet) logoImage.setAttribute('srcset', logoSrcSet)
+                if (logoSizes) logoImage.setAttribute('sizes', logoSizes)
+                logoImage.setAttribute('alt', logoAlt)
+
+                logoFigure.appendChild(logoImage)
+                titleRow.appendChild(logoFigure)
+
+                const sourceLogoBlock = heroLogoImage.closest('.sqs-block')
+                const sourceLogoCol = sourceLogoBlock?.closest('.col')
+                const sourceLogoRow = sourceLogoBlock?.closest('.sqs-row')
+
+                if (sourceLogoBlock) sourceLogoBlock.remove()
+                if (sourceLogoCol && !sourceLogoCol.querySelector('.sqs-block')) sourceLogoCol.remove()
+                if (
+                  sourceLogoRow &&
+                  !sourceLogoRow.querySelector(
+                    '.sqs-block-image, .sqs-video-wrapper, iframe, video, h1, h2, h3, h4, h5, h6, p, ul, ol, blockquote'
+                  )
+                ) {
+                  sourceLogoRow.remove()
+                }
+              }
+            }
+          }
+
+          const headingRules = [
+            { key: 'microgames', label: 'Microgames', aliases: ['micro-games', 'microgames'] },
+            { key: 'interring', label: 'Interring', aliases: ['interrings', 'interring'] },
+            { key: 'fabrication', label: 'Fabrication', aliases: ['fabrication'] },
+            { key: 'methodology', label: 'Methodology', aliases: ['methodology'] },
+            { key: 'conclusion', label: 'Conclusion', aliases: ['conclusion'] },
+          ]
+
+          mainContent.querySelectorAll('h2, h3').forEach((heading) => {
+            if (heroHeading && heading.isSameNode(heroHeading)) return
+
+            const normalized = normalizeInterringHeading(heading.textContent || '')
+            const matched = headingRules.find((rule) =>
+              rule.aliases.some((alias) => normalized === alias || normalized.startsWith(`${alias} `))
+            )
+            if (!matched) return
+
+            heading.textContent = matched.label
+            heading.classList.add('interring-section-heading', `interring-section-heading--${matched.key}`)
+          })
+
+          mainContent.querySelectorAll('p, li, blockquote').forEach((node) => {
+            node.classList.add('interring-full-width-copy')
+          })
+
+          const introParagraph = Array.from(mainContent.querySelectorAll('p')).find((node) =>
+            (node.textContent || '')
+              .replace(/\s+/g, ' ')
+              .trim()
+              .toLowerCase()
+              .startsWith('current game research mainly focused on recovery activities outside of the workplace during leisure times')
+          )
+          if (introParagraph) {
+            introParagraph.classList.add('interring-intro-copy')
+          }
+
+          const microgamesImage = Array.from(mainContent.querySelectorAll('.sqs-block-image img')).find((img) => {
+            const refs = `${img.getAttribute('src') || ''} ${img.getAttribute('data-src') || ''} ${
+              img.getAttribute('data-image') || ''
+            }`.toLowerCase()
+            return refs.includes('microgame_timelines')
+          })
+          const microgamesImageBlock = microgamesImage?.closest('.sqs-block-image')
+          if (microgamesImageBlock) {
+            microgamesImageBlock.classList.add('interring-microgames-media')
+          }
+
+          const interringGifImage = Array.from(mainContent.querySelectorAll('.sqs-block-image img')).find((img) => {
+            const refs = `${img.getAttribute('src') || ''} ${img.getAttribute('data-src') || ''} ${
+              img.getAttribute('data-image') || ''
+            }`.toLowerCase()
+            return refs.includes('ezgif-4-11260a8bb13a.gif')
+          })
+          const interringGifBlock = interringGifImage?.closest('.sqs-block-image')
+          if (interringGifBlock) {
+            interringGifBlock.classList.add('interring-detail-gif-media')
+          }
+
+          const fabricationGifImage = Array.from(mainContent.querySelectorAll('.sqs-block-image img')).find((img) => {
+            const refs = `${img.getAttribute('src') || ''} ${img.getAttribute('data-src') || ''} ${
+              img.getAttribute('data-image') || ''
+            }`.toLowerCase()
+            return refs.includes('concept_gif.gif')
+          })
+          const fabricationGifBlock = fabricationGifImage?.closest('.sqs-block-image')
+          if (fabricationGifBlock) {
+            fabricationGifBlock.classList.add('interring-fabrication-gif-media')
+          }
+        }
+
+        if (slug === 'tapsonic') {
+          const normalizeTapsonicHeading = (value = '') =>
+            value
+              .replace(/\s*[—–-]+\s*$/, '')
+              .replace(/\s+/g, ' ')
+              .trim()
+              .toLowerCase()
+
+          const heroHeading = Array.from(mainContent.querySelectorAll('h1, h2')).find((node) =>
+            normalizeTapsonicHeading(node.textContent || '').startsWith('tapsonic')
+          )
+
+          const heroLogoImage = Array.from(mainContent.querySelectorAll('.sqs-block-image img')).find((img) => {
+            const refs = `${img.getAttribute('src') || ''} ${img.getAttribute('data-src') || ''} ${
+              img.getAttribute('data-image') || ''
+            }`.toLowerCase()
+            return refs.includes('assets2020logo')
+          })
+
+          if (heroHeading) {
+            const cleanedHeroTitle = (heroHeading.textContent || '').replace(/\s+/g, ' ').trim()
+            if (cleanedHeroTitle) heroHeading.textContent = cleanedHeroTitle
+            heroHeading.classList.add('tapsonic-main-title')
+
+            if (!heroHeading.parentElement?.querySelector('.tapsonic-hero-title-row')) {
+              const titleRow = doc.createElement('div')
+              titleRow.className = 'tapsonic-hero-title-row'
+              heroHeading.insertAdjacentElement('beforebegin', titleRow)
+              titleRow.appendChild(heroHeading)
+
+              if (heroLogoImage) {
+                const logoFigure = doc.createElement('figure')
+                logoFigure.className = 'tapsonic-hero-logo'
+
+                const logoImage = doc.createElement('img')
+                const logoSrc =
+                  heroLogoImage.getAttribute('src') ||
+                  heroLogoImage.getAttribute('data-src') ||
+                  heroLogoImage.getAttribute('data-image') ||
+                  ''
+                const logoSrcSet = heroLogoImage.getAttribute('srcset')
+                const logoSizes = heroLogoImage.getAttribute('sizes')
+                const logoAlt = (heroLogoImage.getAttribute('alt') || '').trim() || 'ASSETS 2020 logo'
+
+                if (logoSrc) logoImage.setAttribute('src', logoSrc)
+                if (logoSrcSet) logoImage.setAttribute('srcset', logoSrcSet)
+                if (logoSizes) logoImage.setAttribute('sizes', logoSizes)
+                logoImage.setAttribute('alt', logoAlt)
+
+                logoFigure.appendChild(logoImage)
+                titleRow.appendChild(logoFigure)
+
+                const sourceLogoBlock = heroLogoImage.closest('.sqs-block')
+                const sourceLogoCol = sourceLogoBlock?.closest('.col')
+                const sourceLogoRow = sourceLogoBlock?.closest('.sqs-row')
+
+                if (sourceLogoBlock) sourceLogoBlock.remove()
+                if (sourceLogoCol && !sourceLogoCol.querySelector('.sqs-block')) sourceLogoCol.remove()
+                if (
+                  sourceLogoRow &&
+                  !sourceLogoRow.querySelector(
+                    '.sqs-block-image, .sqs-video-wrapper, iframe, video, h1, h2, h3, h4, h5, h6, p, ul, ol, blockquote'
+                  )
+                ) {
+                  sourceLogoRow.remove()
+                }
+              }
+            }
+          }
+
+          const sectionRules = [
+            { key: 'interaction', label: 'Interaction', aliases: ['interaction'] },
+            { key: 'methodology', label: 'Methodology', aliases: ['methodology'] },
+            { key: 'conclusion', label: 'Conclusion', aliases: ['conclusion'] },
+          ]
+
+          mainContent.querySelectorAll('h2, h3').forEach((heading) => {
+            const normalized = normalizeTapsonicHeading(heading.textContent || '')
+            const matched = sectionRules.find((rule) =>
+              rule.aliases.some((alias) => normalized === alias || normalized.startsWith(`${alias} `))
+            )
+            if (!matched) return
+
+            heading.textContent = matched.label
+            heading.classList.add('tapsonic-section-heading', `tapsonic-section-heading--${matched.key}`)
+          })
+
+          const conclusionHeading = Array.from(mainContent.querySelectorAll('h2, h3')).find(
+            (heading) => normalizeTapsonicHeading(heading.textContent || '') === 'conclusion'
+          )
+          if (conclusionHeading) conclusionHeading.classList.add('tapsonic-conclusion-heading')
+
+          mainContent.querySelectorAll('p, li, blockquote').forEach((node) => {
+            node.classList.add('tapsonic-full-width-copy')
+          })
+
+          const coDesignParagraph = Array.from(mainContent.querySelectorAll('p')).find((node) =>
+            (node.textContent || '').toLowerCase().includes('co-design procedure')
+          )
+          if (coDesignParagraph) {
+            coDesignParagraph.innerHTML = coDesignParagraph.innerHTML
+              .replace(/<br\s*\/?>\s*[_\-—–]{6,}/gi, '')
+              .replace(/[_\-—–]{6,}/g, '')
+            coDesignParagraph.classList.add('tapsonic-full-width-copy')
+          }
+
+          const supervisorParagraph = Array.from(mainContent.querySelectorAll('p')).find((node) =>
+            (node.textContent || '').toLowerCase().includes('supervisor')
+          )
+          if (supervisorParagraph) {
+            supervisorParagraph.innerHTML = supervisorParagraph.innerHTML
+              .replace(/<br\s*\/?>\s*[_\-—–]{6,}/gi, ' ')
+              .replace(/^[_\-—–\s]+/, '')
+            supervisorParagraph.classList.add('tapsonic-meta-line', 'tapsonic-full-width-copy')
+          }
+
+          const paperParagraph = Array.from(mainContent.querySelectorAll('p')).find((node) => {
+            const text = (node.textContent || '').toLowerCase()
+            return text.includes('paper') && !!node.querySelector('a[href*="dl.acm.org"]')
+          })
+          if (paperParagraph) {
+            const paperAnchor = paperParagraph.querySelector('a[href*="dl.acm.org"]')
+            const paperHref =
+              (paperAnchor?.getAttribute('href') || '').trim() || 'https://dl.acm.org/doi/10.1145/3373625.3417075'
+            paperParagraph.innerHTML = `<em>Please view our paper for more information: </em><a class="tapsonic-paper-link" href="${paperHref}">Paper</a>`
+            paperParagraph.classList.add('tapsonic-paper-line', 'tapsonic-full-width-copy')
+          }
+
+          const isSpacerOnlyCol = (col) => {
+            const hasMeaningfulContent = col.querySelector(
+              '.sqs-block-image, .sqs-video-wrapper, iframe, video, h1, h2, h3, h4, h5, h6, p, ul, ol, blockquote'
+            )
+            if (hasMeaningfulContent) return false
+            return !!col.querySelector('.spacer-block, .sqs-block-spacer')
+          }
+
+          mainContent.querySelectorAll('.sqs-row').forEach((row) => {
+            const cols = Array.from(row.children).filter((child) => child.classList.contains('col'))
+            if (cols.length !== 2) return
+
+            const textCol = cols.find((col) => col.querySelector('h1, h2, h3, h4, h5, h6, p, ul, ol, blockquote'))
+            const spacerCol = cols.find((col) => col !== textCol && isSpacerOnlyCol(col))
+            if (!textCol || !spacerCol) return
+
+            const hasSideBySideMedia = textCol.querySelector('.sqs-block-image, .sqs-video-wrapper, iframe, video')
+            if (hasSideBySideMedia) return
+
+            spacerCol.remove()
+            textCol.classList.remove('sqs-col-11', 'span-11')
+            textCol.classList.add('sqs-col-12', 'span-12')
+          })
+        }
+
         if (slug === 'words-matters') {
           const transparentMacbookPath = '/site-pages/words-matters/images/macbook-transparent.png'
 
@@ -974,21 +1287,6 @@ export default function LegacyProjectContent({ path }) {
             parameterParagraph.classList.add('faded-full-width-copy', 'faded-parameters-copy')
           }
 
-          const materialGif = Array.from(mainContent.querySelectorAll('.sqs-block-image img')).find((img) => {
-            const refs = `${img.getAttribute('src') || ''} ${img.getAttribute('data-src') || ''} ${
-              img.getAttribute('data-image') || ''
-            }`.toLowerCase()
-            return refs.includes('colour_change.gif')
-          })
-          if (materialGif) {
-            const materialGifBlock = materialGif.closest('.sqs-block-image')
-            const materialGifColumn = materialGifBlock?.closest('.col')
-            const materialGifRow = materialGifBlock?.closest('.sqs-row')
-            materialGifBlock?.classList.add('faded-material-gif')
-            materialGifColumn?.classList.add('faded-material-gif-col')
-            materialGifRow?.classList.add('faded-material-gif-row')
-          }
-
           const primaryVideoFrame = Array.from(mainContent.querySelectorAll('iframe')).find((frame) =>
             (frame.getAttribute('src') || '').includes('I-OdmJ-pOyo')
           )
@@ -998,33 +1296,48 @@ export default function LegacyProjectContent({ path }) {
 
           const exhibitionGallery = mainContent.querySelector('.sqs-block-gallery')
           if (exhibitionGallery && !mainContent.querySelector('.faded-exhibition-carousel')) {
-            const urls = Array.from(exhibitionGallery.querySelectorAll('img'))
+            const exhibitionHeadingRow = mainContent.querySelector('.faded-section-heading-row--exhibition')
+            const galleryRow = exhibitionGallery.closest('.sqs-row') || exhibitionGallery.closest('.sqs-block')?.parentElement
+
+            // Collect images from standalone image blocks between Exhibition heading and gallery
+            const standaloneUrls = []
+            if (exhibitionHeadingRow && galleryRow) {
+              let cur = exhibitionHeadingRow.nextElementSibling
+              while (cur && cur !== galleryRow) {
+                if (cur.classList.contains('sqs-row')) {
+                  Array.from(cur.querySelectorAll('.sqs-block-image img')).forEach((img) => {
+                    const url = img.getAttribute('data-image') || img.getAttribute('data-src') || img.getAttribute('src')
+                    if (url) standaloneUrls.push(rewriteAssetUrl(url))
+                  })
+                  cur.classList.add('faded-exhibition-standalone-row')
+                }
+                cur = cur.nextElementSibling
+              }
+            }
+
+            const galleryUrls = Array.from(exhibitionGallery.querySelectorAll('img'))
               .map((img) => img.getAttribute('data-image') || img.getAttribute('data-src') || img.getAttribute('src'))
               .filter(Boolean)
               .map((url) => rewriteAssetUrl(url))
 
-            const uniqueUrls = Array.from(new Set(urls))
+            const uniqueUrls = Array.from(new Set(galleryUrls))
             if (uniqueUrls.length) {
-              const itemsHtml = uniqueUrls
+              const itemsHtml = [...uniqueUrls, ...uniqueUrls]
                 .map(
                   (url, index) =>
                     '<figure class="faded-exhibition-item"><img src="' +
                     url +
                     '" alt="Exhibition view ' +
-                    (index + 1) +
+                    ((index % uniqueUrls.length) + 1) +
                     '" loading="lazy" decoding="async" /></figure>'
                 )
                 .join('')
 
               exhibitionGallery.classList.add('faded-exhibition-gallery')
               exhibitionGallery.innerHTML =
-                '<div class="faded-exhibition-carousel" role="region" aria-label="Faded exhibition carousel">' +
-                '<button class="faded-exhibition-control is-prev" type="button" aria-label="Previous exhibition image">Prev</button>' +
-                '<div class="faded-exhibition-viewport" tabindex="0"><div class="faded-exhibition-track">' +
+                '<div class="faded-exhibition-carousel" role="region" aria-label="Faded exhibition carousel"><div class="faded-exhibition-track">' +
                 itemsHtml +
-                '</div></div>' +
-                '<button class="faded-exhibition-control is-next" type="button" aria-label="Next exhibition image">Next</button>' +
-                '</div>'
+                '</div></div>'
             }
           }
 
@@ -1052,6 +1365,181 @@ export default function LegacyProjectContent({ path }) {
             acknowledgementBlock.querySelectorAll('p').forEach((paragraph) => {
               paragraph.classList.add('faded-ack-copy', 'faded-full-width-copy')
             })
+          }
+        }
+
+        if (slug === 'emotech') {
+          const normalizeHeadingText = (value = '') =>
+            value
+              .replace(/\s*[—–-]+\s*$/, '')
+              .replace(/\s+/g, ' ')
+              .trim()
+              .toLowerCase()
+
+          const toHeadingKey = (value = '') => normalizeHeadingText(value).replace(/\s+/g, '-')
+
+          const getImageDimensions = (img) => {
+            const dimText = (img.getAttribute('data-image-dimensions') || '').trim()
+            const dimMatch = dimText.match(/^(\d+)x(\d+)$/)
+            if (dimMatch) {
+              const width = Number(dimMatch[1])
+              const height = Number(dimMatch[2])
+              if (width > 0 && height > 0) return { width, height }
+            }
+
+            const widthAttr = Number(img.getAttribute('width') || 0)
+            const heightAttr = Number(img.getAttribute('height') || 0)
+            if (widthAttr > 0 && heightAttr > 0) return { width: widthAttr, height: heightAttr }
+            return null
+          }
+
+          const emotechSectionNames = new Set(['related work', 'interface', 'methodology', 'conclusion'])
+          let emotechHeadingIndex = 0
+
+          mainContent.querySelectorAll('h2').forEach((heading) => {
+            const normalized = normalizeHeadingText(heading.textContent || '')
+            if (!emotechSectionNames.has(normalized)) return
+
+            const cleaned = (heading.textContent || '').replace(/\s*[—–-]+\s*$/, '').replace(/\s+/g, ' ').trim()
+            if (cleaned) heading.textContent = cleaned
+
+            const key = toHeadingKey(heading.textContent || '')
+            heading.classList.add('emotech-section-heading', `emotech-section-heading--${key}`)
+
+            const block = heading.closest('.sqs-block')
+            if (block) {
+              block.classList.add('emotech-heading-block', `emotech-heading-block--${key}`)
+              if (emotechHeadingIndex === 0) block.classList.add('emotech-heading-block--first')
+            }
+
+            emotechHeadingIndex += 1
+          })
+
+          const heroHeading = Array.from(mainContent.querySelectorAll('h1')).find((node) =>
+            normalizeHeadingText(node.textContent || '').startsWith('emotech')
+          )
+
+          const heroLogoImage = Array.from(mainContent.querySelectorAll('.sqs-block-image img')).find((img, index) => {
+            if (index > 5) return false
+            const refs = `${img.getAttribute('src') || ''} ${img.getAttribute('data-src') || ''} ${
+              img.getAttribute('data-image') || ''
+            }`.toLowerCase()
+            const dims = getImageDimensions(img)
+            if (!dims) return false
+            const ratio = dims.width / dims.height
+            return (
+              refs.includes('1594490755244-gdxi0xl0cpcpybejq3qm/images.png') ||
+              (ratio >= 3 && dims.height <= 180 && dims.width <= 820)
+            )
+          })
+
+          if (heroHeading) {
+            heroHeading.classList.add('emotech-main-title')
+
+            if (!heroHeading.parentElement?.querySelector('.emotech-hero-title-row')) {
+              const titleRow = doc.createElement('div')
+              titleRow.className = 'emotech-hero-title-row'
+              heroHeading.insertAdjacentElement('beforebegin', titleRow)
+              titleRow.appendChild(heroHeading)
+
+              if (heroLogoImage) {
+                const logoFigure = doc.createElement('figure')
+                logoFigure.className = 'emotech-hero-logo'
+
+                const logoAlt = (heroLogoImage.getAttribute('alt') || '').trim() || 'Emotech logo'
+                const lightLogo = doc.createElement('img')
+                lightLogo.className = 'emotech-logo-asset emotech-logo-asset--light'
+                lightLogo.setAttribute('src', '/assets/emotech/emotech-logo-black.png')
+                lightLogo.setAttribute('alt', logoAlt)
+                lightLogo.setAttribute('loading', 'eager')
+                lightLogo.setAttribute('decoding', 'async')
+
+                const darkLogo = doc.createElement('img')
+                darkLogo.className = 'emotech-logo-asset emotech-logo-asset--dark'
+                darkLogo.setAttribute('src', '/assets/emotech/emotech-logo-white.png')
+                darkLogo.setAttribute('alt', '')
+                darkLogo.setAttribute('aria-hidden', 'true')
+                darkLogo.setAttribute('loading', 'eager')
+                darkLogo.setAttribute('decoding', 'async')
+
+                logoFigure.appendChild(lightLogo)
+                logoFigure.appendChild(darkLogo)
+                titleRow.appendChild(logoFigure)
+
+                const sourceLogoBlock = heroLogoImage.closest('.sqs-block')
+                const sourceLogoCol = sourceLogoBlock?.closest('.col')
+                const sourceLogoRow = sourceLogoBlock?.closest('.sqs-row')
+
+                if (sourceLogoBlock) sourceLogoBlock.remove()
+                if (sourceLogoCol && !sourceLogoCol.querySelector('.sqs-block')) sourceLogoCol.remove()
+                if (
+                  sourceLogoRow &&
+                  !sourceLogoRow.querySelector(
+                    '.sqs-block-image, .sqs-video-wrapper, iframe, video, h1, h2, h3, h4, h5, h6, p, ul, ol, blockquote'
+                  )
+                ) {
+                  sourceLogoRow.remove()
+                }
+              }
+            }
+          }
+
+          const interfaceStepBlocks = []
+          mainContent.querySelectorAll('p').forEach((paragraph) => {
+            const stepMatch = (paragraph.textContent || '')
+              .replace(/\s+/g, ' ')
+              .trim()
+              .toLowerCase()
+              .match(/^step\s*([1-3])\b/)
+            if (!stepMatch) return
+
+            const stepNumber = Number(stepMatch[1])
+            const textBlock = paragraph.closest('.sqs-block')
+            if (!textBlock) return
+
+            let mediaBlock = textBlock.previousElementSibling
+            while (mediaBlock && !mediaBlock.classList.contains('sqs-block-image')) {
+              mediaBlock = mediaBlock.previousElementSibling
+            }
+
+            if (!mediaBlock) return
+            interfaceStepBlocks[stepNumber - 1] = { stepNumber, textBlock, mediaBlock }
+          })
+
+          const orderedInterfaceSteps = interfaceStepBlocks.filter(Boolean)
+          if (orderedInterfaceSteps.length === 3 && !mainContent.querySelector('.emotech-interface-steps-row')) {
+            const sourceRows = Array.from(
+              new Set(
+                orderedInterfaceSteps
+                  .flatMap(({ textBlock, mediaBlock }) => [textBlock.closest('.sqs-row'), mediaBlock.closest('.sqs-row')])
+                  .filter(Boolean)
+              )
+            )
+            const anchorRow = sourceRows[0]
+
+            if (anchorRow) {
+              const rebuiltRow = doc.createElement('div')
+              rebuiltRow.className = 'row sqs-row emotech-interface-steps-row'
+
+              orderedInterfaceSteps.forEach(({ stepNumber, textBlock, mediaBlock }) => {
+                const col = doc.createElement('div')
+                col.className = 'col sqs-col-4 span-4 emotech-interface-step-col'
+
+                const card = doc.createElement('div')
+                card.className = 'emotech-interface-step-card'
+
+                mediaBlock.classList.add('emotech-interface-step-media')
+                textBlock.classList.add('emotech-interface-step-copy', `emotech-interface-step-copy--${stepNumber}`)
+
+                card.appendChild(mediaBlock)
+                card.appendChild(textBlock)
+                col.appendChild(card)
+                rebuiltRow.appendChild(col)
+              })
+
+              anchorRow.insertAdjacentElement('beforebegin', rebuiltRow)
+              sourceRows.forEach((row) => row.remove())
+            }
           }
         }
 
@@ -1197,7 +1685,7 @@ export default function LegacyProjectContent({ path }) {
           if (!href || isSpecialHref(href)) return
           try {
             const resolved = new URL(href, sourceBase)
-            const mappedPath = remapSitePagesPath(resolved.pathname)
+            const mappedPath = normalizeLegacyRoute(remapSitePagesPath(resolved.pathname))
             if (localProjectPaths.has(mappedPath)) {
               node.setAttribute('href', mappedPath)
               node.removeAttribute('target')
@@ -1227,7 +1715,7 @@ export default function LegacyProjectContent({ path }) {
     return () => {
       cancelled = true
     }
-  }, [path])
+  }, [normalizedPath])
 
   useEffect(() => {
     if (!html || !contentRef.current) return
@@ -1251,105 +1739,29 @@ export default function LegacyProjectContent({ path }) {
       })
     })
 
-    const carousels = Array.from(contentRef.current.querySelectorAll('.faded-exhibition-carousel'))
-    carousels.forEach((carousel) => {
-      const viewport = carousel.querySelector('.faded-exhibition-viewport')
-      const slides = Array.from(carousel.querySelectorAll('.faded-exhibition-item'))
-      const prevButton = carousel.querySelector('.faded-exhibition-control.is-prev')
-      const nextButton = carousel.querySelector('.faded-exhibition-control.is-next')
-      if (!viewport || slides.length <= 1) return
-
-      let currentIndex = 0
-      let autoTimer = null
-
-      const syncIndexWithScroll = () => {
-        const viewportCenter = viewport.scrollLeft + viewport.clientWidth / 2
-        let nearest = 0
-        let nearestDistance = Number.POSITIVE_INFINITY
-        slides.forEach((slide, index) => {
-          const slideCenter = slide.offsetLeft + slide.clientWidth / 2
-          const distance = Math.abs(slideCenter - viewportCenter)
-          if (distance < nearestDistance) {
-            nearestDistance = distance
-            nearest = index
-          }
-        })
-        currentIndex = nearest
-      }
-
-      const scrollToIndex = (targetIndex, behavior = 'smooth') => {
-        currentIndex = (targetIndex + slides.length) % slides.length
-        slides[currentIndex].scrollIntoView({ behavior, block: 'nearest', inline: 'start' })
-      }
-
-      const stopAuto = () => {
-        if (autoTimer) {
-          window.clearInterval(autoTimer)
-          autoTimer = null
-        }
-      }
-
-      const startAuto = () => {
-        stopAuto()
-        autoTimer = window.setInterval(() => {
-          scrollToIndex(currentIndex + 1)
-        }, 4800)
-      }
-
-      const onPrevClick = () => {
-        scrollToIndex(currentIndex - 1)
-        startAuto()
-      }
-
-      const onNextClick = () => {
-        scrollToIndex(currentIndex + 1)
-        startAuto()
-      }
-
-      const onMouseEnter = () => stopAuto()
-      const onMouseLeave = () => startAuto()
-      const onFocusIn = () => stopAuto()
-      const onFocusOut = (event) => {
-        if (event.relatedTarget && carousel.contains(event.relatedTarget)) return
-        startAuto()
-      }
-
-      prevButton?.addEventListener('click', onPrevClick)
-      nextButton?.addEventListener('click', onNextClick)
-      viewport.addEventListener('scroll', syncIndexWithScroll, { passive: true })
-      carousel.addEventListener('mouseenter', onMouseEnter)
-      carousel.addEventListener('mouseleave', onMouseLeave)
-      carousel.addEventListener('focusin', onFocusIn)
-      carousel.addEventListener('focusout', onFocusOut)
-
-      startAuto()
-
-      cleanups.push(() => {
-        stopAuto()
-        prevButton?.removeEventListener('click', onPrevClick)
-        nextButton?.removeEventListener('click', onNextClick)
-        viewport.removeEventListener('scroll', syncIndexWithScroll)
-        carousel.removeEventListener('mouseenter', onMouseEnter)
-        carousel.removeEventListener('mouseleave', onMouseLeave)
-        carousel.removeEventListener('focusin', onFocusIn)
-        carousel.removeEventListener('focusout', onFocusOut)
-      })
-    })
 
     return () => {
       cleanups.forEach((cleanup) => cleanup())
     }
   }, [html])
 
+  const legacyContentClassName = [
+    'legacy-project-content',
+    isChartingPage && 'is-charting-page',
+    isHedgingPage && 'is-hedging-page',
+    isSiriPage && 'is-siri-page',
+    isWordsPage && 'is-words-page',
+    isFadedPage && 'is-faded-page',
+    isBmwPage && 'is-bmw-page',
+    isEmotechPage && 'is-emotech-page',
+    isInterringPage && 'is-interring-page',
+    isTapsonicPage && 'is-tapsonic-page',
+  ]
+    .filter(Boolean)
+    .join(' ')
+
   return (
-    <section
-      className={`legacy-project-content${isChartingPage ? ' is-charting-page' : ''}${
-        isHedgingPage ? ' is-hedging-page' : ''
-      }${isSiriPage ? ' is-siri-page' : ''}${isWordsPage ? ' is-words-page' : ''}${
-        isFadedPage ? ' is-faded-page' : ''
-      }${isBmwPage ? ' is-bmw-page' : ''}`}
-      aria-label="Project content"
-    >
+    <section className={legacyContentClassName} aria-label="Project content">
       {html ? <div ref={contentRef} dangerouslySetInnerHTML={{ __html: html }} /> : null}
     </section>
   )
