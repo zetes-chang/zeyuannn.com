@@ -6,11 +6,17 @@ import { legacyProjectPaths, localProjectPaths } from './projectData'
 const LegacyProjectContent = lazy(() => import('./components/LegacyProjectContent.jsx'))
 
 const normalizePath = (pathname) => pathname.replace(/\/+$/, '') || '/'
+const remapLegacyPath = (pathname) => {
+  const normalized = normalizePath(pathname)
+  if (normalized === '/microgame') return '/interring'
+  if (normalized === '/tapsonics') return '/tapsonic'
+  return normalized
+}
 
 const normalizeHref = (href) => {
   try {
     const url = new URL(href, window.location.origin)
-    const path = normalizePath(url.pathname)
+    const path = remapLegacyPath(url.pathname)
     const isSourceDomain =
       url.hostname.includes('zeyuannn.com') || url.hostname === window.location.hostname
 
@@ -83,8 +89,20 @@ export default function App() {
   const pageRef = useRef(null)
   const trackRef = useRef(null)
 
-  const currentPath = useMemo(() => normalizePath(window.location.pathname), [])
+  const currentPathRaw = useMemo(() => normalizePath(window.location.pathname), [])
+  const currentPath = useMemo(() => remapLegacyPath(currentPathRaw), [currentPathRaw])
   const showLegacyProjectPage = legacyProjectPaths.has(currentPath)
+
+  useEffect(() => {
+    let next = null
+    if (currentPathRaw === '/microgame') {
+      next = `/interring${window.location.search}${window.location.hash}`
+    } else if (currentPathRaw === '/tapsonics') {
+      next = `/tapsonic${window.location.search}${window.location.hash}`
+    }
+    if (!next) return
+    window.history.replaceState(null, '', next)
+  }, [currentPathRaw])
 
   useEffect(() => {
     const track = trackRef.current

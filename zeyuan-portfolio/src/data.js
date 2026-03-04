@@ -30,8 +30,8 @@ export const featured = [
     meta: 'Voice interface refresh focused on trust and daily use.',
   },
   {
-    title: 'EmoTutor',
-    href: '/emotutor',
+    title: 'Emotech',
+    href: '/emotech',
     image:
       'https://images.squarespace-cdn.com/content/v1/5b6165357c93275cc7c0781c/1597154629847-F0XIHK7CL0DDCEV6Y1J4/ezgif.com-resize.gif',
     meta: 'Emotion-aware tutoring experience for learning support.',
@@ -98,9 +98,9 @@ export const sections = [
   {
     title: 'Archived: HCI',
     items: [
-      { title: 'EmoTutor', href: '/emotutor' },
-      { title: 'Micro-game', href: '/microgame' },
-      { title: 'Tapsonic', href: '/tapsonics' },
+      { title: 'Emotech', href: '/emotech' },
+      { title: 'Interring', href: '/interring' },
+      { title: 'Tapsonic', href: '/tapsonic' },
     ],
   },
   {

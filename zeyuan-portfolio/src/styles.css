@@ -14,6 +14,8 @@
   --bg-gradient: #f7f8fb;
   --ink: #0f1014;
   --muted: rgba(15, 16, 20, 0.6);
+  --link: #2f67e6;
+  --link-hover: #1f4fc2;
   --card: rgba(255, 255, 255, 0.92);
   --border: rgba(15, 16, 20, 0.08);
   --shadow: 0 30px 80px rgba(15, 16, 20, 0.12);
@@ -33,6 +35,8 @@
   --bg-gradient: radial-gradient(circle at top, #0e1220 0%, #05070e 60%, #020307 100%);
   --ink: #f7f8ff;
   --muted: rgba(247, 248, 255, 0.74);
+  --link: #8cb6ff;
+  --link-hover: #a9c7ff;
   --card: rgba(12, 15, 25, 0.92);
   --border: rgba(247, 248, 255, 0.12);
   --shadow: 0 30px 80px rgba(0, 0, 0, 0.45);
@@ -96,6 +100,20 @@ body {
 a {
   color: inherit;
   text-decoration: none;
+}
+
+a[href] {
+  color: var(--link);
+  text-decoration-line: underline;
+  text-decoration-thickness: 0.06em;
+  text-underline-offset: 0.16em;
+  text-decoration-color: color-mix(in srgb, currentColor 62%, transparent);
+  transition: color 0.2s ease, text-decoration-color 0.2s ease;
+}
+
+a[href]:hover {
+  color: var(--link-hover);
+  text-decoration-color: currentColor;
 }
 
 img {
@@ -565,6 +583,7 @@ main {
   font-size: var(--menu-text-size);
   font-weight: 500;
   color: var(--sidebar-ink);
+  text-decoration: none;
   border-bottom: 1px solid var(--border);
   transition: color 0.18s ease, background 0.18s ease;
 }
@@ -1207,6 +1226,169 @@ main {
   }
 }
 
+.legacy-project-content.is-interring-page .interring-hero-title-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: clamp(14px, 1.8vw, 26px);
+  flex-wrap: nowrap;
+}
+
+.legacy-project-content.is-interring-page .interring-main-title {
+  width: 100% !important;
+  max-width: none !important;
+  margin: 0 !important;
+  font-size: clamp(2.12rem, 1.78rem + 1.7vw, 3.2rem) !important;
+  line-height: 1.08 !important;
+  white-space: normal;
+  text-wrap: pretty;
+}
+
+.legacy-project-content.is-interring-page .interring-hero-logo {
+  margin: 0;
+  width: min(100%, clamp(128px, 16vw, 210px));
+  flex: 0 0 auto;
+}
+
+.legacy-project-content.is-interring-page .interring-hero-logo img {
+  width: 100%;
+  height: auto;
+  object-fit: contain;
+}
+
+.legacy-project-content.is-interring-page .interring-section-heading {
+  margin-top: clamp(24px, 2.8vw, 42px);
+  margin-bottom: clamp(8px, 1.1vw, 14px);
+}
+
+.legacy-project-content.is-interring-page p,
+.legacy-project-content.is-interring-page li,
+.legacy-project-content.is-interring-page blockquote,
+.legacy-project-content.is-interring-page .interring-full-width-copy {
+  width: 100% !important;
+  max-width: none !important;
+}
+
+.legacy-project-content.is-interring-page .sqs-html-content > p + p {
+  margin-top: 0 !important;
+}
+
+.legacy-project-content.is-interring-page .interring-intro-copy {
+  padding-top: clamp(8px, 1vw, 14px);
+}
+
+.legacy-project-content.is-interring-page .interring-microgames-media {
+  width: min(100%, clamp(110px, 11.2vw, 168px)) !important;
+  max-width: min(100%, clamp(110px, 11.2vw, 168px)) !important;
+  margin-inline: auto !important;
+}
+
+.legacy-project-content.is-interring-page .interring-microgames-media,
+.legacy-project-content.is-interring-page .interring-detail-gif-media,
+.legacy-project-content.is-interring-page .interring-fabrication-gif-media {
+  margin-top: clamp(44px, 3.9vw, 62px) !important;
+}
+
+@media (max-width: 900px) {
+  .legacy-project-content.is-interring-page .interring-hero-title-row {
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  .legacy-project-content.is-interring-page .interring-main-title {
+    font-size: clamp(1.66rem, 5.2vw, 2.16rem) !important;
+  }
+
+  .legacy-project-content.is-interring-page .interring-hero-logo {
+    width: min(42vw, 170px);
+  }
+
+  .legacy-project-content.is-interring-page .interring-microgames-media {
+    width: min(100%, clamp(104px, 28vw, 148px)) !important;
+    max-width: min(100%, clamp(104px, 28vw, 148px)) !important;
+  }
+
+  .legacy-project-content.is-interring-page .interring-microgames-media,
+  .legacy-project-content.is-interring-page .interring-detail-gif-media,
+  .legacy-project-content.is-interring-page .interring-fabrication-gif-media {
+    margin-top: clamp(16px, 3vw, 24px) !important;
+  }
+}
+
+.legacy-project-content.is-tapsonic-page .tapsonic-hero-title-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: clamp(12px, 2vw, 24px);
+  flex-wrap: nowrap;
+}
+
+.legacy-project-content.is-tapsonic-page .tapsonic-main-title {
+  width: 100% !important;
+  max-width: none !important;
+  margin: 0 !important;
+  white-space: normal;
+  text-wrap: pretty;
+}
+
+.legacy-project-content.is-tapsonic-page .tapsonic-hero-logo {
+  margin: 0;
+  width: min(100%, clamp(96px, 15vw, 190px));
+  flex: 0 0 auto;
+}
+
+.legacy-project-content.is-tapsonic-page .tapsonic-hero-logo img {
+  width: 100%;
+  height: auto;
+  object-fit: contain;
+}
+
+.legacy-project-content.is-tapsonic-page p,
+.legacy-project-content.is-tapsonic-page li,
+.legacy-project-content.is-tapsonic-page blockquote,
+.legacy-project-content.is-tapsonic-page .tapsonic-full-width-copy {
+  width: 100% !important;
+  max-width: none !important;
+}
+
+.legacy-project-content.is-tapsonic-page .tapsonic-section-heading {
+  margin-top: clamp(24px, 2.8vw, 40px);
+  margin-bottom: clamp(8px, 1.2vw, 14px);
+}
+
+.legacy-project-content.is-tapsonic-page .tapsonic-conclusion-heading {
+  margin-top: clamp(34px, 4vw, 54px) !important;
+}
+
+.legacy-project-content.is-tapsonic-page .tapsonic-meta-line {
+  margin-top: clamp(8px, 1vw, 12px);
+}
+
+.legacy-project-content.is-tapsonic-page .tapsonic-paper-link {
+  color: #ea4c89 !important;
+  text-decoration-color: currentColor;
+  font-weight: 600;
+}
+
+.legacy-project-content.is-tapsonic-page .tapsonic-paper-link:hover {
+  color: #d63f79 !important;
+}
+
+@media (max-width: 900px) {
+  .legacy-project-content.is-tapsonic-page .tapsonic-hero-title-row {
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  .legacy-project-content.is-tapsonic-page .tapsonic-main-title {
+    font-size: clamp(1.64rem, 5vw, 2.16rem) !important;
+  }
+
+  .legacy-project-content.is-tapsonic-page .tapsonic-hero-logo {
+    width: min(36vw, 150px);
+  }
+}
+
 .legacy-project-content.is-hedging-page .halo-main-title {
   width: 100% !important;
   max-width: none !important;
@@ -1821,15 +2003,28 @@ main {
 }
 
 .legacy-project-content.is-faded-page .faded-section-heading-row--concept,
+.legacy-project-content.is-faded-page .faded-section-heading-row--inspiration,
 .legacy-project-content.is-faded-page .faded-section-heading-row--material,
 .legacy-project-content.is-faded-page .faded-section-heading-row--fabrication,
-.legacy-project-content.is-faded-page .faded-section-heading-row--emotion-recognition {
+.legacy-project-content.is-faded-page .faded-section-heading-row--emotion-recognition,
+.legacy-project-content.is-faded-page .faded-section-heading-row--exhibition {
   margin-top: clamp(60px, 6.2vw, 102px) !important;
+}
+
+.legacy-project-content.is-faded-page .faded-row-after-heading--material,
+.legacy-project-content.is-faded-page .faded-row-after-heading--fabrication,
+.legacy-project-content.is-faded-page .faded-row-after-heading--emotion-recognition {
+  margin-bottom: 0 !important;
 }
 
 .legacy-project-content.is-faded-page .faded-section-heading-row--concept + .faded-row-after-heading--concept,
 .legacy-project-content.is-faded-page .faded-section-heading-row--inspiration + .faded-row-after-heading--inspiration {
   margin-top: clamp(10px, 1.2vw, 16px) !important;
+}
+
+.legacy-project-content.is-faded-page .faded-row-after-heading--fabrication img {
+  transform: scale(1.03);
+  transform-origin: center;
 }
 
 .legacy-project-content.is-faded-page .faded-full-width-copy {
@@ -1841,84 +2036,42 @@ main {
   margin-top: clamp(58px, 5.8vw, 96px) !important;
 }
 
-.legacy-project-content.is-faded-page .faded-material-gif {
-  width: min(50%, 640px) !important;
-  max-width: min(50%, 640px) !important;
-  margin-inline: 0 !important;
-}
-
-.legacy-project-content.is-faded-page .faded-material-gif-row {
-  grid-template-columns: 1fr !important;
-  gap: clamp(16px, 1.8vw, 24px);
-}
-
-.legacy-project-content.is-faded-page .faded-material-gif-col {
-  grid-column: 1 / -1 !important;
+.legacy-project-content.is-faded-page .faded-exhibition-standalone-row {
+  display: none !important;
 }
 
 .legacy-project-content.is-faded-page .faded-exhibition-gallery {
   width: 100%;
   margin-top: clamp(10px, 1.2vw, 18px);
-  margin-bottom: clamp(10px, 1.2vw, 18px);
+  margin-bottom: 0;
 }
 
 .legacy-project-content.is-faded-page .faded-exhibition-carousel {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  align-items: center;
-  gap: clamp(10px, 1.2vw, 16px);
-}
-
-.legacy-project-content.is-faded-page .faded-exhibition-control {
-  appearance: none;
-  border: 1px solid var(--border);
-  background: color-mix(in srgb, var(--card) 90%, transparent);
-  color: var(--ink);
-  font-size: 0.84rem;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  font-family: var(--font-body);
-  font-weight: 500;
-  padding: 0 clamp(10px, 1vw, 14px);
-  height: clamp(34px, 3vw, 40px);
-  border-radius: 999px;
-  cursor: pointer;
-}
-
-.legacy-project-content.is-faded-page .faded-exhibition-control:hover {
-  background: color-mix(in srgb, var(--card) 96%, transparent);
-}
-
-.legacy-project-content.is-faded-page .faded-exhibition-viewport {
   width: 100%;
-  overflow-x: auto;
-  scroll-snap-type: x mandatory;
-  scroll-behavior: smooth;
-  border-radius: clamp(14px, 1.4vw, 20px);
+  overflow: hidden;
+  border-radius: clamp(10px, 1vw, 14px);
   border: 1px solid var(--border);
-  background: #0c0c0f;
-  box-shadow: 0 16px 30px rgba(3, 8, 20, 0.16);
-  -ms-overflow-style: none;
-  scrollbar-width: none;
-}
-
-.legacy-project-content.is-faded-page .faded-exhibition-viewport::-webkit-scrollbar {
-  display: none;
 }
 
 .legacy-project-content.is-faded-page .faded-exhibition-track {
   display: flex;
-  gap: 0;
-  width: 100%;
+  gap: clamp(10px, 1vw, 14px);
+  padding: clamp(10px, 1vw, 14px);
+  width: max-content;
+  animation: charting-carousel-loop 48s linear infinite;
+}
+
+.legacy-project-content.is-faded-page .faded-exhibition-carousel:hover .faded-exhibition-track {
+  animation-play-state: paused;
 }
 
 .legacy-project-content.is-faded-page .faded-exhibition-item {
-  flex: 0 0 100%;
-  min-width: 100%;
-  aspect-ratio: 16 / 10;
+  width: clamp(340px, 47vw, 840px);
+  aspect-ratio: 3 / 2;
   margin: 0;
+  border-radius: clamp(8px, 1vw, 12px);
   overflow: hidden;
-  scroll-snap-align: start;
+  flex: 0 0 auto;
 }
 
 .legacy-project-content.is-faded-page .faded-exhibition-item img {
@@ -1927,6 +2080,8 @@ main {
   display: block;
   object-fit: cover;
   object-position: center;
+  transform: scale(1.06);
+  transform-origin: center;
 }
 
 .legacy-project-content.is-faded-page .faded-exhibition-copy {
@@ -1943,19 +2098,127 @@ main {
 }
 
 @media (max-width: 1024px) {
-  .legacy-project-content.is-faded-page .faded-material-gif {
-    width: min(100%, 560px) !important;
-    max-width: 100% !important;
-    margin-inline: auto !important;
+  .legacy-project-content.is-faded-page .faded-exhibition-item {
+    width: min(82vw, 480px);
+  }
+}
+
+/* ── Emotech page ── */
+.legacy-project-content.is-emotech-page .emotech-heading-block {
+  margin-top: clamp(60px, 6.2vw, 102px) !important;
+}
+
+.legacy-project-content.is-emotech-page .emotech-heading-block--first {
+  margin-top: 0 !important;
+}
+
+.legacy-project-content.is-emotech-page .emotech-heading-block--related-work.emotech-heading-block--first {
+  margin-top: clamp(24px, 2.4vw, 36px) !important;
+}
+
+.legacy-project-content.is-emotech-page .emotech-main-title {
+  width: 100% !important;
+  max-width: none !important;
+  margin: 0 !important;
+  text-wrap: unset;
+  white-space: normal;
+}
+
+.legacy-project-content.is-emotech-page .emotech-hero-title-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 15%);
+  align-items: start;
+  gap: clamp(12px, 1.5vw, 24px);
+}
+
+.legacy-project-content.is-emotech-page .emotech-hero-logo {
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  justify-self: end;
+  align-self: start;
+}
+
+.legacy-project-content.is-emotech-page .emotech-hero-logo img {
+  width: 100%;
+  height: auto;
+  display: block;
+  object-fit: contain;
+}
+
+.legacy-project-content.is-emotech-page .emotech-hero-logo .emotech-logo-asset--dark {
+  display: none;
+}
+
+.theme-dark .legacy-project-content.is-emotech-page .emotech-hero-logo .emotech-logo-asset--light {
+  display: none;
+}
+
+.theme-dark .legacy-project-content.is-emotech-page .emotech-hero-logo .emotech-logo-asset--dark {
+  display: block;
+}
+
+.legacy-project-content.is-emotech-page .emotech-section-heading {
+  text-align: left !important;
+  font-size: clamp(1.24rem, 1.08rem + 0.72vw, 1.74rem) !important;
+  font-weight: 600 !important;
+  color: var(--ink) !important;
+  opacity: 1 !important;
+  letter-spacing: -0.02em !important;
+}
+
+.legacy-project-content.is-emotech-page p,
+.legacy-project-content.is-emotech-page li,
+.legacy-project-content.is-emotech-page blockquote {
+  width: 100% !important;
+  max-width: none !important;
+}
+
+.legacy-project-content.is-emotech-page .emotech-interface-steps-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(14px, 1.6vw, 22px);
+  align-items: start;
+  margin: clamp(8px, 1vw, 14px) 0 clamp(24px, 2.8vw, 38px);
+}
+
+.legacy-project-content.is-emotech-page .emotech-interface-steps-row > .col {
+  float: none !important;
+  width: auto !important;
+  margin-left: 0 !important;
+}
+
+.legacy-project-content.is-emotech-page .emotech-interface-step-card {
+  display: grid;
+}
+
+.legacy-project-content.is-emotech-page .emotech-interface-step-card > .sqs-block + .sqs-block {
+  margin-top: clamp(10px, 1vw, 16px) !important;
+}
+
+.legacy-project-content.is-emotech-page .emotech-interface-step-media {
+  width: 100% !important;
+  max-width: none !important;
+}
+
+.legacy-project-content.is-emotech-page .emotech-interface-step-copy p {
+  width: 100% !important;
+  max-width: none !important;
+}
+
+@media (max-width: 720px) {
+  .legacy-project-content.is-emotech-page .emotech-hero-title-row {
+    grid-template-columns: 1fr;
+    gap: clamp(10px, 2.8vw, 14px);
   }
 
-  .legacy-project-content.is-faded-page .faded-exhibition-carousel {
-    grid-template-columns: minmax(0, 1fr);
-    gap: clamp(10px, 2.6vw, 14px);
-  }
-
-  .legacy-project-content.is-faded-page .faded-exhibition-control {
+  .legacy-project-content.is-emotech-page .emotech-hero-logo {
+    width: min(42%, 160px);
     justify-self: start;
+  }
+
+  .legacy-project-content.is-emotech-page .emotech-interface-steps-row {
+    grid-template-columns: 1fr;
   }
 }
 
@@ -2117,6 +2380,8 @@ main {
   background: var(--card);
   border-radius: 30px;
   overflow: hidden;
+  color: inherit;
+  text-decoration: none;
   border: 1px solid var(--border);
   transition: transform 0.35s ease, box-shadow 0.35s ease, opacity 0.35s ease, filter 0.35s ease;
   animation: floatIn 0.6s ease both;
@@ -2254,6 +2519,7 @@ main {
 
 .index-links a {
   color: var(--sidebar-ink);
+  text-decoration: none;
   opacity: 0.88;
   font-weight: 500;
 }
@@ -2284,6 +2550,7 @@ main {
   height: 40px;
   border-radius: 14px;
   display: inline-flex;
+  text-decoration: none;
   align-items: center;
   justify-content: center;
   background: var(--glass);
