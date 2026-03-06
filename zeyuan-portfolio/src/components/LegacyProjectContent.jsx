@@ -18,16 +18,20 @@ const toPathHref = (url) => `${url.pathname}${url.search}${url.hash}`
 const toLegacySlug = (path) => path.replace(/^\/+/, '') || 'home'
 const normalizeLegacyRoute = (path) => {
   const normalized = normalizePath(path)
+  if (normalized === '/charting-3') return '/charting'
   if (normalized === '/microgame') return '/interring'
   if (normalized === '/tapsonics') return '/tapsonic'
   if (normalized === '/emotep') return '/emotech'
   if (normalized === '/emotutor') return '/emotech'
+  if (normalized === '/pass-i-on') return '/passion'
   return normalized
 }
 const toLegacySourceSlug = (slug) => {
+  if (slug === 'charting') return 'charting-3'
   if (slug === 'interring') return 'microgame'
   if (slug === 'tapsonic') return 'tapsonics'
   if (slug === 'emotech') return 'emotutor'
+  if (slug === 'passion') return 'pass-i-on'
   return slug
 }
 const toNormalizedHrefPath = (value) => {
@@ -47,56 +51,8 @@ const buildSquarespaceSrcSet = (src) =>
     return `${src}${separator}format=${width}w ${width}w`
   }).join(', ')
 
-const buildSwapRateSvgDataUri = () => {
-  const svg = `
-    <svg xmlns="http://www.w3.org/2000/svg" width="1200" height="520" viewBox="0 0 1200 520">
-      <defs>
-        <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0%" stop-color="#0f1c3f"/>
-          <stop offset="100%" stop-color="#1e356c"/>
-        </linearGradient>
-        <linearGradient id="fixedLine" x1="0" y1="0" x2="1" y2="0">
-          <stop offset="0%" stop-color="#93c5fd"/>
-          <stop offset="100%" stop-color="#60a5fa"/>
-        </linearGradient>
-        <linearGradient id="floatLine" x1="0" y1="0" x2="1" y2="0">
-          <stop offset="0%" stop-color="#f9a8d4"/>
-          <stop offset="100%" stop-color="#fda4af"/>
-        </linearGradient>
-      </defs>
-      <rect x="0" y="0" width="1200" height="520" rx="28" fill="url(#bg)"/>
-      <g opacity="0.18" stroke="#e2e8f0" stroke-width="1">
-        <line x1="96" y1="390" x2="1104" y2="390"/>
-        <line x1="96" y1="320" x2="1104" y2="320"/>
-        <line x1="96" y1="250" x2="1104" y2="250"/>
-        <line x1="96" y1="180" x2="1104" y2="180"/>
-      </g>
-      <g stroke="#e2e8f0" stroke-width="2" opacity="0.5">
-        <line x1="96" y1="110" x2="96" y2="390"/>
-        <line x1="96" y1="390" x2="1104" y2="390"/>
-      </g>
-      <line x1="120" y1="220" x2="1080" y2="220" stroke="url(#fixedLine)" stroke-width="8" stroke-linecap="round"/>
-      <polyline points="120,320 260,298 390,330 520,272 650,302 780,246 910,278 1040,222"
-        fill="none" stroke="url(#floatLine)" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
-      <circle cx="245" cy="220" r="7" fill="#bfdbfe"/>
-      <circle cx="585" cy="220" r="7" fill="#bfdbfe"/>
-      <circle cx="925" cy="220" r="7" fill="#bfdbfe"/>
-      <circle cx="260" cy="298" r="7" fill="#fbcfe8"/>
-      <circle cx="520" cy="272" r="7" fill="#fbcfe8"/>
-      <circle cx="780" cy="246" r="7" fill="#fbcfe8"/>
-      <text x="120" y="86" fill="#f8fafc" font-size="36" font-family="Ubuntu, sans-serif" font-weight="700">Fixed vs. Floating Swap Payment Pattern</text>
-      <rect x="120" y="418" width="24" height="12" rx="6" fill="#60a5fa"/>
-      <text x="154" y="430" fill="#dbeafe" font-size="24" font-family="Ubuntu, sans-serif">Fixed rate payment stays stable over time</text>
-      <rect x="120" y="454" width="24" height="12" rx="6" fill="#fda4af"/>
-      <text x="154" y="466" fill="#fecdd3" font-size="24" font-family="Ubuntu, sans-serif">Floating rate payment moves with market benchmark</text>
-      <text x="114" y="410" fill="#cbd5e1" font-size="20" font-family="Ubuntu, sans-serif">Lower</text>
-      <text x="100" y="138" fill="#cbd5e1" font-size="20" font-family="Ubuntu, sans-serif">Higher</text>
-      <text x="1044" y="416" fill="#cbd5e1" font-size="20" font-family="Ubuntu, sans-serif">Time</text>
-    </svg>
-  `.trim()
-
-  return `data:image/svg+xml;charset=UTF-8,${encodeURIComponent(svg)}`
-}
+const HALO_SWAP_WIKI_IMAGE = 'https://upload.wikimedia.org/wikipedia/commons/8/81/Vanilla_interest_rate_swap_with_bank.png'
+const HALO_SWAP_WIKI_SOURCE = 'https://commons.wikimedia.org/wiki/File:Vanilla_interest_rate_swap_with_bank.png'
 
 const toLocalWebpPath = (value) => {
   if (!value || !value.startsWith('/site-pages/')) return null
@@ -110,15 +66,19 @@ export default function LegacyProjectContent({ path }) {
   const [html, setHtml] = useState('')
   const contentRef = useRef(null)
   const normalizedPath = normalizeLegacyRoute(path)
-  const isChartingPage = normalizedPath === '/charting-3'
+  const isChartingPage = normalizedPath === '/charting'
   const isHedgingPage = normalizedPath === '/hedging-asset-loan-origination'
   const isSiriPage = normalizedPath === '/siri'
   const isWordsPage = normalizedPath === '/words-matters'
   const isFadedPage = normalizedPath === '/faded'
   const isBmwPage = normalizedPath === '/bmw'
+  const isGovtBondPage = normalizedPath === '/govt-bond'
+  const isUsageMetricsPage = normalizedPath === '/usage-metrics'
   const isEmotechPage = normalizedPath === '/emotech'
+  const isSiemensPage = normalizedPath === '/siemens'
   const isInterringPage = normalizedPath === '/interring'
   const isTapsonicPage = normalizedPath === '/tapsonic'
+  const isPassionPage = normalizedPath === '/passion'
 
   useEffect(() => {
     let cancelled = false
@@ -258,6 +218,155 @@ export default function LegacyProjectContent({ path }) {
           return toPathHref(resolved)
         }
 
+        if (slug === 'govt-bond') {
+          const normalizeGovtText = (value = '') =>
+            value
+              .toLowerCase()
+              .replace(/[^a-z0-9\s]/g, ' ')
+              .replace(/\s+/g, ' ')
+              .trim()
+
+          const mainHeading = Array.from(mainContent.querySelectorAll('h1, h2')).find((node) => {
+            const headingText = normalizeGovtText(node.textContent || '')
+            return headingText.startsWith('govt bond analyzer')
+          })
+          if (mainHeading) {
+            mainHeading.querySelectorAll('br').forEach((br) => br.replaceWith(' '))
+            mainHeading.textContent = (mainHeading.textContent || '').replace(/\s+/g, ' ').trim()
+            mainHeading.classList.add('govt-bond-main-title')
+            mainHeading.closest('.sqs-row')?.classList.add('govt-bond-hero-title-row')
+          }
+
+          const cityVelocityLogoImage = Array.from(mainContent.querySelectorAll('.sqs-block-image img')).find(
+            (img) => {
+              const refs = `${img.getAttribute('src') || ''} ${img.getAttribute('data-src') || ''} ${
+                img.getAttribute('data-image') || ''
+              }`.toLowerCase()
+              return refs.includes('1651078066307-4psvi3fvx1k5nvswvbe4')
+            }
+          )
+          const cityVelocityLogoBlock = cityVelocityLogoImage?.closest('.sqs-block-image')
+          if (cityVelocityLogoBlock) {
+            const cityVelocityLogoAsset = '/site-pages/govt-bond/images/city-velocity-logo-transparent.png'
+            if (cityVelocityLogoImage) {
+              cityVelocityLogoImage.setAttribute('src', cityVelocityLogoAsset)
+              cityVelocityLogoImage.setAttribute('data-image', cityVelocityLogoAsset)
+              cityVelocityLogoImage.setAttribute('data-src', cityVelocityLogoAsset)
+              cityVelocityLogoImage.setAttribute('data-original', cityVelocityLogoAsset)
+              cityVelocityLogoImage.setAttribute('sizes', '100vw')
+              cityVelocityLogoImage.removeAttribute('srcset')
+            }
+            cityVelocityLogoBlock.classList.add('govt-bond-hero-logo')
+            cityVelocityLogoBlock.closest('.sqs-row')?.classList.add('govt-bond-hero-title-row')
+          }
+
+          const metaHeadings = Array.from(mainContent.querySelectorAll('h1, h2, h3, h4')).filter((heading) => {
+            const headingText = normalizeGovtText(heading.textContent || '')
+            return (
+              headingText === 'my role' ||
+              headingText === 'role' ||
+              headingText === 'team' ||
+              headingText === 'my team' ||
+              headingText === 'the team' ||
+              headingText === 'timeline'
+            )
+          })
+
+          const metaRows = new Set(metaHeadings.map((heading) => heading.closest('.sqs-row')).filter(Boolean))
+          if (metaRows.size) {
+            metaRows.forEach((row) => row.remove())
+          } else {
+            metaHeadings.forEach((heading) => heading.closest('.sqs-block')?.remove())
+          }
+
+          Array.from(mainContent.querySelectorAll('p')).forEach((node) => {
+            const text = normalizeGovtText(node.textContent || '')
+            if (text === 'feb oct 2022') {
+              const row = node.closest('.sqs-row')
+              if (row) {
+                row.remove()
+                return
+              }
+              const block = node.closest('.sqs-block')
+              if (block) {
+                block.remove()
+                return
+              }
+              node.remove()
+            }
+          })
+
+          mainContent.querySelectorAll('p, li, blockquote, h1, h2, h3, h4, h5, h6').forEach((node) => {
+            node.classList.add('govt-bond-full-width-copy')
+          })
+
+          const introParagraphs = Array.from(mainContent.querySelectorAll('p')).filter((node) => {
+            const text = normalizeGovtText(node.textContent || '')
+            return (
+              text.startsWith('professional financial applications can present a considerable obstacle') ||
+              text.startsWith(
+                'one such tool available to global institutional traders on citivelocity is the govt bond analyzer'
+              )
+            )
+          })
+          introParagraphs.forEach((node) => node.classList.add('govt-bond-intro-copy'))
+
+          const introRow = introParagraphs[0]?.closest('.sqs-row')
+          if (introRow) {
+            introRow.classList.add('govt-bond-intro-row')
+            Array.from(introRow.querySelectorAll(':scope > .col')).forEach((col) => {
+              const hasMeaningfulContent = col.querySelector(
+                'h1, h2, h3, h4, h5, h6, p, ul, ol, blockquote, .sqs-block-image, .sqs-video-wrapper, iframe, video'
+              )
+              if (!hasMeaningfulContent || col.classList.contains('sqs-col-0') || col.classList.contains('span-0')) {
+                col.remove()
+              }
+            })
+          }
+
+          const problemHeading = Array.from(mainContent.querySelectorAll('h2, h3')).find((node) => {
+            const headingText = normalizeGovtText(node.textContent || '')
+            return (
+              headingText.includes('problem') &&
+              headingText.includes('various entry points result in disjointed tools')
+            )
+          })
+          if (problemHeading) {
+            problemHeading.classList.add('govt-bond-problem-heading')
+          }
+
+          const layoutHeading = Array.from(mainContent.querySelectorAll('h2, h3')).find((node) => {
+            const headingText = normalizeGovtText(node.textContent || '')
+            return headingText.includes('layout') && headingText.includes('building hierarchies to break down functions in complex systems')
+          })
+          if (layoutHeading) {
+            layoutHeading.classList.add('govt-bond-layout-heading')
+          }
+
+          const widgetsHeading = Array.from(mainContent.querySelectorAll('h2, h3')).find((node) => {
+            const headingText = normalizeGovtText(node.textContent || '')
+            return (
+              headingText.includes('widgets') &&
+              headingText.includes('data visulisation and butterfly calculation') &&
+              headingText.includes('embedded in widgets')
+            )
+          })
+          if (widgetsHeading) {
+            widgetsHeading.classList.add('govt-bond-widgets-heading')
+          }
+
+          const problemImageCaption = Array.from(
+            mainContent.querySelectorAll('.image-caption p, figcaption, .image-caption-wrapper p')
+          ).find((node) => {
+            const text = normalizeGovtText(node.textContent || '')
+            return text.includes('developed government bond analytical tools') && text.includes('positioned')
+          })
+          const problemImageBlock = problemImageCaption?.closest('.sqs-block-image')
+          if (problemImageBlock) {
+            problemImageBlock.classList.add('govt-bond-problem-media')
+          }
+        }
+
         if (slug === 'bmw') {
           const normalizeHeadingText = (value) =>
             (value || '')
@@ -265,6 +374,10 @@ export default function LegacyProjectContent({ path }) {
               .replace(/\s+/g, ' ')
               .trim()
               .toLowerCase()
+
+          mainContent.querySelectorAll('p, li').forEach((node) => {
+            node.classList.add('bmw-full-width-copy')
+          })
 
           const heroHeading = Array.from(mainContent.querySelectorAll('h1, h2')).find((node) => {
             const headingText = normalizeHeadingText(node.textContent)
@@ -361,15 +474,14 @@ export default function LegacyProjectContent({ path }) {
             const headingText = normalizeHeadingText(node.textContent)
             return headingText === 'industry insigts' || headingText === 'industry insights'
           })
-          if (industryHeading) {
-            industryHeading.textContent = 'Industry Insights'
-            industryHeading.classList.add('bmw-industry-heading')
-          }
-
           const industryCopy = Array.from(mainContent.querySelectorAll('p')).find((node) =>
             (node.textContent || '').replace(/\s+/g, ' ').trim().toLowerCase().startsWith('due to the nda')
           )
-          if (industryCopy) industryCopy.classList.add('bmw-full-width-copy', 'bmw-industry-copy')
+
+          const industryHeadingBlock = industryHeading?.closest('.sqs-block')
+          const industryCopyBlock = industryCopy?.closest('.sqs-block')
+          if (industryHeadingBlock) industryHeadingBlock.remove()
+          if (industryCopyBlock && industryCopyBlock !== industryHeadingBlock) industryCopyBlock.remove()
 
           const industryIconImage = Array.from(mainContent.querySelectorAll('.sqs-block-image img')).find((img) => {
             const refs = `${img.getAttribute('src') || ''} ${img.getAttribute('data-src') || ''} ${
@@ -377,7 +489,17 @@ export default function LegacyProjectContent({ path }) {
             }`.toLowerCase()
             return refs.includes('layer+1.png')
           })
+          if (industryIconImage) {
+            const carNoBgAsset = '/site-pages/bmw/images/car-transparent.webp'
+            industryIconImage.setAttribute('src', carNoBgAsset)
+            industryIconImage.setAttribute('data-image', carNoBgAsset)
+            industryIconImage.setAttribute('data-src', carNoBgAsset)
+            industryIconImage.setAttribute('data-original', carNoBgAsset)
+            industryIconImage.setAttribute('sizes', '100vw')
+            industryIconImage.removeAttribute('srcset')
+          }
           const industryIconBlock = industryIconImage?.closest('.sqs-block-image')
+          const industryIconRootBlock = industryIconBlock?.closest('.sqs-block')
           if (industryIconBlock) industryIconBlock.classList.add('bmw-industry-icon')
 
           const educationHeading = Array.from(mainContent.querySelectorAll('h2, h3')).find((node) =>
@@ -394,22 +516,42 @@ export default function LegacyProjectContent({ path }) {
           )
           if (educationNote) educationNote.classList.add('bmw-full-width-copy', 'bmw-education-note')
 
+          const educationRootBlock = educationHeading?.closest('.sqs-block') || educationNote?.closest('.sqs-block')
+          if (industryIconRootBlock && educationRootBlock) {
+            educationRootBlock.insertAdjacentElement('afterend', industryIconRootBlock)
+          }
+
           const gameIconImage = Array.from(mainContent.querySelectorAll('.sqs-block-image img')).find((img) => {
             const refs = `${img.getAttribute('src') || ''} ${img.getAttribute('data-src') || ''} ${
               img.getAttribute('data-image') || ''
             }`.toLowerCase()
             return refs.includes('game-center-isometric-illustration')
           })
+          if (gameIconImage) {
+            const gameNoBgAsset = '/site-pages/bmw/images/game-transparent.webp'
+            gameIconImage.setAttribute('src', gameNoBgAsset)
+            gameIconImage.setAttribute('data-image', gameNoBgAsset)
+            gameIconImage.setAttribute('data-src', gameNoBgAsset)
+            gameIconImage.setAttribute('data-original', gameNoBgAsset)
+            gameIconImage.setAttribute('sizes', '100vw')
+            gameIconImage.removeAttribute('srcset')
+          }
           const gameIconBlock = gameIconImage?.closest('.sqs-block-image')
+          const gameIconRootBlock = gameIconBlock?.closest('.sqs-block')
           if (gameIconBlock) gameIconBlock.classList.add('bmw-game-icon')
 
           const gameHeading = Array.from(mainContent.querySelectorAll('h2, h3')).find((node) =>
             normalizeHeadingText(node.textContent).includes('china game market overview, present and outlook')
           )
           if (gameHeading) gameHeading.classList.add('bmw-game-heading')
+
+          const gameRootBlock = gameHeading?.closest('.sqs-block')
+          if (gameIconRootBlock && gameRootBlock) {
+            gameRootBlock.insertAdjacentElement('afterend', gameIconRootBlock)
+          }
         }
 
-        if (slug === 'charting-3') {
+        if (slug === 'charting') {
           const frameDividerPattern =
             /1624104845620-3XYTKE7TXUOQCM8Y5KRM\/Frame%2B1\.jpg|1624104845620-3XYTKE7TXUOQCM8Y5KRM\/Frame\+1\.jpg/i
           const markerText = 'example charts visualization and analysis samples in charting 3.0'
@@ -441,7 +583,7 @@ export default function LegacyProjectContent({ path }) {
               const carousel = doc.createElement('div')
               carousel.className = 'charting-carousel'
               carousel.setAttribute('role', 'region')
-              carousel.setAttribute('aria-label', 'Charting 3.0 examples carousel')
+              carousel.setAttribute('aria-label', 'Charting examples carousel')
 
               const track = doc.createElement('div')
               track.className = 'charting-carousel-track'
@@ -454,7 +596,7 @@ export default function LegacyProjectContent({ path }) {
 
                 const image = doc.createElement('img')
                 image.setAttribute('src', url)
-                image.setAttribute('alt', `Charting 3.0 example ${idx % uniqueUrls.length + 1}`)
+                image.setAttribute('alt', `Charting example ${idx % uniqueUrls.length + 1}`)
                 image.setAttribute('loading', 'lazy')
                 image.setAttribute('decoding', 'async')
 
@@ -489,15 +631,28 @@ export default function LegacyProjectContent({ path }) {
           })
 
           const chartingMainHeading = Array.from(mainContent.querySelectorAll('h1, h2')).find((node) =>
-            (node.textContent || '').toLowerCase().includes('charting 3.0:')
+            ['charting 3.0:', 'charting:'].some((needle) =>
+              (node.textContent || '').toLowerCase().includes(needle)
+            )
           )
           if (chartingMainHeading) {
             chartingMainHeading.querySelectorAll('br').forEach((br) => br.replaceWith(' '))
             chartingMainHeading.textContent = (chartingMainHeading.textContent || '')
+              .replace(/\bcharting\s*3\.0\b/gi, 'Charting')
               .replace(/\s+/g, ' ')
               .trim()
             chartingMainHeading.classList.add('charting-main-title', 'charting-full-width-text')
           }
+
+          mainContent.querySelectorAll('h1, h2, h3, h4, h5, h6').forEach((heading) => {
+            const walker = doc.createTreeWalker(heading, NodeFilter.SHOW_TEXT)
+            while (walker.nextNode()) {
+              walker.currentNode.textContent = (walker.currentNode.textContent || '').replace(
+                /(\bcase\s*study)\s*#\s*(\d+)/gi,
+                '$1 $2'
+              )
+            }
+          })
 
           const chartingOverviewHeading = Array.from(mainContent.querySelectorAll('h1, h2, h3')).find((node) =>
             (node.textContent || '').toLowerCase().includes('challenge overview')
@@ -521,6 +676,17 @@ export default function LegacyProjectContent({ path }) {
             haloMainTitle.textContent =
               'Hedging Asset Loan Origination: Streamlining FX Portfolio Hedging to Eliminate Manual Effort'
             haloMainTitle.classList.add('halo-main-title')
+            const titleIntro = `A redesign case study for Citi's FX hedging workflow, built to replace a spreadsheet-heavy process with a structured digital journey. At project kickoff, the team had no polished product brief, only fragmented Excel samples, rate-booking rules, and operational constraints from multiple desks. We translated that complexity into a clear end-to-end experience covering portfolio review, self-hedge execution, and client onboarding. The design focused on three outcomes: reducing manual handoffs between teams, improving real-time visibility of risk and pricing context, and making day-to-day operations easier for users with deep finance knowledge but limited tolerance for complicated tools. We simplified the information architecture, aligned screens to the actual decision sequence traders follow, and introduced step-by-step guidance for clients during upload, rate confirmation, and booking actions. Beyond visual cleanup, the redesign also improves governance readiness by surfacing key checkpoints, exceptions, and responsibility boundaries at each stage. This means fewer back-and-forth emails, less duplicated validation, and stronger confidence in execution quality under real trading pressure.`
+            const nextBlockParagraph = haloMainTitle.parentElement?.querySelector('p')
+            if (nextBlockParagraph) {
+              nextBlockParagraph.textContent = titleIntro
+              nextBlockParagraph.classList.add('halo-title-intro', 'halo-full-width-copy')
+            } else {
+              const introParagraph = doc.createElement('p')
+              introParagraph.textContent = titleIntro
+              introParagraph.className = 'halo-title-intro halo-full-width-copy'
+              haloMainTitle.insertAdjacentElement('afterend', introParagraph)
+            }
           }
 
           const appearanceCaption = Array.from(mainContent.querySelectorAll('.image-caption p')).find((node) =>
@@ -531,35 +697,24 @@ export default function LegacyProjectContent({ path }) {
             if (imageBlock) imageBlock.classList.add('halo-tool-preview')
           }
 
-          const roleHeading = Array.from(mainContent.querySelectorAll('h1, h2, h3, h4')).find((node) =>
-            (node.textContent || '').toLowerCase().includes('my role')
-          )
-          if (roleHeading) {
-            roleHeading.textContent = 'Role'
-            roleHeading.classList.add('halo-meta-heading')
-            const roleBody = roleHeading.parentElement?.querySelector('p')
-            if (roleBody) {
-              roleBody.textContent = 'UX research • Business analysis • Product design • Design systems • QA handoff'
-              roleBody.classList.add('halo-meta-copy')
-            }
-          }
+          const normalizeMetaText = (value = '') =>
+            value
+              .toLowerCase()
+              .replace(/[^a-z0-9\s]/g, ' ')
+              .replace(/\s+/g, ' ')
+              .trim()
 
-          const teamHeading = Array.from(mainContent.querySelectorAll('h1, h2, h3, h4')).find((node) =>
-            (node.textContent || '').toLowerCase().includes('team')
-          )
-          if (teamHeading) {
-            teamHeading.textContent = 'Team'
-            teamHeading.classList.add('halo-meta-heading')
-            const teamBody = teamHeading.parentElement?.querySelector('p')
-            if (teamBody) {
-              teamBody.textContent =
-                '1 product designer • 2 business managers (London & New York) • 6 front-end engineers • 3 back-end engineers • 1 database engineer • 9-month delivery'
-              teamBody.classList.add('halo-meta-copy')
-            }
-          }
+          const metaHeadings = Array.from(mainContent.querySelectorAll('h1, h2, h3, h4')).filter((node) => {
+            const text = normalizeMetaText(node.textContent || '')
+            return text === 'my role' || text === 'role' || text === 'my team' || text === 'team'
+          })
+          const roleTeamRows = new Set(metaHeadings.map((heading) => heading.closest('.sqs-row')).filter(Boolean))
 
-          const roleTeamRow = roleHeading?.closest('.sqs-row') || teamHeading?.closest('.sqs-row')
-          if (roleTeamRow) roleTeamRow.classList.add('halo-role-team-row')
+          if (roleTeamRows.size) {
+            roleTeamRows.forEach((row) => row.remove())
+          } else {
+            metaHeadings.forEach((heading) => heading.closest('.sqs-block')?.remove())
+          }
 
           const swapHeading = Array.from(mainContent.querySelectorAll('h2, h3')).find((node) =>
             (node.textContent || '').toLowerCase().includes('understanding swap: fixed vs. floating loan rates')
@@ -568,6 +723,40 @@ export default function LegacyProjectContent({ path }) {
             swapHeading.textContent = 'Understanding Swap: Fixed vs. Floating Loan Rates'
             swapHeading.classList.add('halo-left-heading')
             const swapBlock = swapHeading.closest('.sqs-block')
+            const swapIntroParagraph = Array.from(swapBlock?.querySelectorAll('p') || []).find((node) =>
+              (node.textContent || '')
+                .replace(/\s+/g, ' ')
+                .trim()
+                .toLowerCase()
+                .startsWith('a loan swap between fixed rates and floating rates is a financial agreement')
+            )
+            if (swapIntroParagraph && !swapBlock?.querySelector('.halo-swap-rate-stack')) {
+              const rateStack = doc.createElement('div')
+              rateStack.className = 'halo-swap-rate-stack'
+
+              const fixedParagraph = doc.createElement('p')
+              fixedParagraph.innerHTML =
+                "<strong>Fixed Rate:</strong> One party agrees to pay a set interest rate, like 5%, for the entire term of the loan. This means they'll always pay 5% each year, no matter if market rates go up or down."
+
+              const floatingParagraph = doc.createElement('p')
+              floatingParagraph.innerHTML =
+                '<strong>Floating Rate:</strong> The other party agrees to pay an interest rate that can change. For example, they might pay the benchmark rate (like 3% LIBOR) plus an extra 2%, meaning their rate could start at 5% but change if LIBOR goes up or down. So, if LIBOR rises to 4%, their rate would jump to 6%.'
+
+              rateStack.appendChild(fixedParagraph)
+              rateStack.appendChild(floatingParagraph)
+              swapIntroParagraph.insertAdjacentElement('afterend', rateStack)
+            }
+
+            Array.from(mainContent.querySelectorAll('p')).forEach((node) => {
+              const text = (node.textContent || '').replace(/\s+/g, ' ').trim().toLowerCase()
+              const isLegacyFixed = text.startsWith('fixed rate') && text.includes('one party agrees to pay a set interest rate')
+              const isLegacyFloating =
+                text.startsWith('floating rate') && text.includes('the other party agrees to pay an interest rate that can change')
+              if ((isLegacyFixed || isLegacyFloating) && !node.closest('.halo-swap-rate-stack')) {
+                node.closest('.sqs-block')?.remove()
+              }
+            })
+
             if (swapBlock && !mainContent.querySelector('.halo-swap-visual')) {
               const visualBlock = doc.createElement('div')
               visualBlock.className = 'sqs-block html-block sqs-block-html halo-swap-visual-block'
@@ -579,13 +768,24 @@ export default function LegacyProjectContent({ path }) {
               figure.className = 'halo-swap-visual'
 
               const image = doc.createElement('img')
-              image.setAttribute('src', buildSwapRateSvgDataUri())
-              image.setAttribute('alt', 'Fixed-rate and floating-rate loan swap comparison chart.')
+              image.setAttribute('src', HALO_SWAP_WIKI_IMAGE)
+              image.setAttribute(
+                'alt',
+                'Vanilla interest rate swap flow (fixed versus floating) from Wikimedia Commons.'
+              )
+              image.classList.add('halo-swap-visual-image')
               image.setAttribute('loading', 'lazy')
               image.setAttribute('decoding', 'async')
 
               const caption = doc.createElement('figcaption')
-              caption.textContent = 'Fixed stays predictable; floating tracks benchmark market movement.'
+              caption.append('Source: ')
+              const sourceLink = doc.createElement('a')
+              sourceLink.setAttribute('href', HALO_SWAP_WIKI_SOURCE)
+              sourceLink.setAttribute('target', '_blank')
+              sourceLink.setAttribute('rel', 'noreferrer')
+              sourceLink.textContent = 'Wikimedia Commons'
+              caption.append(sourceLink)
+              caption.append(' (Vanilla interest rate swap with bank, author: Suicup, license: CC BY-SA 3.0).')
 
               figure.appendChild(image)
               figure.appendChild(caption)
@@ -607,28 +807,35 @@ export default function LegacyProjectContent({ path }) {
           const conciseProblemItems = [
             {
               match: '1.manual and time consuming process',
-              text: '<strong>1. Manual and time-consuming process</strong> Booking still depends on spreadsheet handoffs and email confirmations, which slows execution and increases error risk.',
+              text: '1.Manual and time-consuming process:Booking still depends on spreadsheet handoffs and email confirmations, which slows execution and increases error risk.',
             },
             {
               match: '2. fragmented information display',
-              text: '<strong>2. Fragmented information display</strong> Portfolio, pricing, and risk data live in separate tools, so users struggle to see a single source of truth.',
+              text: '2.Fragmented information display:Portfolio, pricing, and risk data live in separate tools, so users struggle to see a single source of truth.',
             },
             {
               match: '3. limited client control and visibility',
-              text: '<strong>3. Limited client control and visibility</strong> Clients cannot directly track rate changes and hedge status in real time, creating unnecessary dependency on internal teams.',
+              text: '3.Limited client control and visibility:Clients cannot directly track rate changes and hedge status in real time, creating unnecessary dependency on internal teams.',
             },
           ]
 
-          const problemRow = Array.from(mainContent.querySelectorAll('.sqs-row')).find((row) => {
-            const rowText = (row.textContent || '').toLowerCase()
-            return conciseProblemItems.every((item) => rowText.includes(item.match))
-          })
-          if (problemRow) {
-            problemRow.classList.add('halo-problem-grid-row')
-            Array.from(problemRow.querySelectorAll('.sqs-block-html')).forEach((block) => {
-              block.classList.add('halo-problem-card')
+          if (problemHeading && !problemHeading.parentElement?.querySelector('.halo-problem-stack')) {
+            const problemStack = doc.createElement('div')
+            problemStack.className = 'halo-problem-stack'
+            conciseProblemItems.forEach((item) => {
+              const paragraph = doc.createElement('p')
+              paragraph.innerHTML = item.text
+              problemStack.appendChild(paragraph)
             })
+            problemHeading.insertAdjacentElement('afterend', problemStack)
           }
+          Array.from(mainContent.querySelectorAll('p')).forEach((node) => {
+            const text = (node.textContent || '').replace(/\s+/g, ' ').trim().toLowerCase()
+            const isLegacyProblemItem = conciseProblemItems.some((item) => text.startsWith(item.match))
+            if (isLegacyProblemItem && !node.closest('.halo-problem-stack')) {
+              node.closest('.sqs-block')?.remove()
+            }
+          })
 
           mainContent.querySelectorAll('p').forEach((node) => {
             const text = (node.textContent || '').replace(/\s+/g, ' ').trim().toLowerCase()
@@ -723,6 +930,28 @@ export default function LegacyProjectContent({ path }) {
             }
           }
 
+          const clientManagementHeading = Array.from(mainContent.querySelectorAll('h2, h3')).find((node) =>
+            (node.textContent || '').toLowerCase().includes('03 client management')
+          )
+          if (clientManagementHeading) clientManagementHeading.classList.add('halo-left-heading')
+
+          const clientManagementImage = Array.from(mainContent.querySelectorAll('.sqs-block-image img')).find((img) => {
+            const refs = `${img.getAttribute('src') || ''} ${img.getAttribute('data-src') || ''} ${
+              img.getAttribute('data-image') || ''
+            }`.toLowerCase()
+            return refs.includes('cda.png') || refs.includes('9f55624e-5bfd-41ba-9313-00253538bf95')
+          })
+          if (clientManagementImage) {
+            const localClientImagePath = '/site-pages/hedging-asset-loan-origination/images/client-management-cda.webp'
+            clientManagementImage.setAttribute('src', localClientImagePath)
+            clientManagementImage.setAttribute('data-src', localClientImagePath)
+            clientManagementImage.setAttribute('data-image', localClientImagePath)
+            clientManagementImage.setAttribute('loading', 'eager')
+            clientManagementImage.setAttribute('fetchpriority', 'high')
+            clientManagementImage.removeAttribute('srcset')
+            clientManagementImage.closest('.sqs-block-image')?.classList.add('halo-client-management-image')
+          }
+
           const clientQuote = Array.from(mainContent.querySelectorAll('h1, h2, h3, p')).find((node) =>
             (node.textContent || '').toLowerCase().includes('we realized that our clients are finance professionals')
           )
@@ -738,15 +967,914 @@ export default function LegacyProjectContent({ path }) {
           if (fixHeading) {
             fixHeading.textContent = 'How we fix the problem: Overload of Information Showing at Once'
             fixHeading.classList.add('halo-fix-heading', 'halo-left-heading')
+            const fixBlock = fixHeading.closest('.sqs-block')
+            if (fixBlock) fixBlock.classList.add('halo-fix-block')
+          }
+        }
+
+        if (slug === 'usage-metrics') {
+          const normalizeUsageText = (value = '') => value.replace(/\s+/g, ' ').trim().toLowerCase()
+
+          const isSpacerOnlyCol = (col) => {
+            const hasContent = col.querySelector(
+              '.sqs-block-image, .sqs-video-wrapper, iframe, video, h1, h2, h3, h4, h5, h6, p, ul, ol, blockquote'
+            )
+            if (hasContent) return false
+            return !!col.querySelector('.spacer-block, .sqs-block-spacer')
+          }
+
+          const hasUsefulRowContent = (row) =>
+            !!row?.querySelector('.sqs-block-image, .sqs-video-wrapper, iframe, video, h1, h2, h3, h4, h5, h6, p, ul, ol, blockquote')
+
+          const getNextRow = (startRow, stopRow = null) => {
+            let next = startRow?.nextElementSibling || null
+            while (next) {
+              if (stopRow && next === stopRow) return null
+              if (next.classList.contains('sqs-row')) return next
+              next = next.nextElementSibling
+            }
+            return null
+          }
+
+          const cleanupRow = (row) => {
+            if (!row) return
+            Array.from(row.querySelectorAll(':scope > .col')).forEach((col) => {
+              const hasContent = col.querySelector(
+                '.sqs-block-image, .sqs-video-wrapper, iframe, video, h1, h2, h3, h4, h5, h6, p, ul, ol, blockquote'
+              )
+              if (!hasContent && col.querySelector('.spacer-block, .sqs-block-spacer')) col.remove()
+            })
+            if (!hasUsefulRowContent(row)) row.remove()
+          }
+
+          const safeInsertBefore = (parent, node, referenceNode = null) => {
+            if (!parent || !node) return false
+            if (referenceNode && referenceNode.parentElement !== parent) return false
+            parent.insertBefore(node, referenceNode || null)
+            return true
+          }
+
+          const findTopLevelChild = (node, container) => {
+            if (!node || !container) return null
+            let cursor = node
+            while (cursor && cursor.parentElement !== container) {
+              cursor = cursor.parentElement
+            }
+            return cursor?.parentElement === container ? cursor : null
+          }
+
+          const usageMainHeading = Array.from(mainContent.querySelectorAll('h1, h2')).find((node) =>
+            normalizeUsageText(node.textContent || '').includes('usage metrics')
+          )
+          if (usageMainHeading) {
+            usageMainHeading.classList.add('usage-main-title')
+            usageMainHeading.querySelectorAll('br').forEach((br) => br.replaceWith(' '))
+            usageMainHeading.textContent = (usageMainHeading.textContent || '').replace(/\s+/g, ' ').trim()
+            usageMainHeading.closest('.sqs-block')?.classList.add('usage-intro-block')
+          }
+
+          const usageIntroFollowup = Array.from(mainContent.querySelectorAll('p')).find((node) =>
+            normalizeUsageText(node.textContent || '').startsWith('to overcome this challenge, we have developed a user-friendly data exploration')
+          )
+          if (usageIntroFollowup) usageIntroFollowup.classList.add('usage-intro-followup')
+
+          const usageMetaRows = new Set()
+          Array.from(mainContent.querySelectorAll('h1, h2, h3, h4')).forEach((heading) => {
+            const text = normalizeUsageText(heading.textContent || '')
+            const isMetaHeading =
+              text.includes('my role') || text.includes('the team') || text.includes('timeline')
+            if (!isMetaHeading) return
+
+            const col = heading.closest('.col')
+            if (!col) return
+            const row = col.closest('.sqs-row')
+            if (row) usageMetaRows.add(row)
+            col.remove()
+          })
+          usageMetaRows.forEach((row) => cleanupRow(row))
+
+          mainContent.querySelectorAll('h1, h2, h3, h4, h5, h6, p, li, blockquote, figcaption').forEach((node) => {
+            node.classList.add('usage-full-width-copy')
+          })
+          mainContent.querySelectorAll('h1, h2, h3, h4, h5, h6, p, li, blockquote').forEach((node) => {
+            if (node.style?.marginLeft) node.style.removeProperty('margin-left')
+          })
+
+          // Remove decorative gradient/dot divider strips (Frame 1) from this page.
+          mainContent.querySelectorAll('.sqs-block-image img').forEach((img) => {
+            const refs = `${img.getAttribute('src') || ''} ${img.getAttribute('data-src') || ''} ${
+              img.getAttribute('data-image') || ''
+            }`.toLowerCase()
+            const isFrameDivider =
+              refs.includes('1624104845620-3xytke7txuoqcm8y5krm') && (refs.includes('frame%2b1.jpg') || refs.includes('frame+1.jpg'))
+            if (!isFrameDivider) return
+            const block = img.closest('.sqs-block')
+            if (block) block.remove()
+          })
+
+          // Remove the usage dashboard overview screenshot requested by user.
+          mainContent.querySelectorAll('.sqs-block-image img').forEach((img) => {
+            const refs = `${img.getAttribute('src') || ''} ${img.getAttribute('data-src') || ''} ${
+              img.getAttribute('data-image') || ''
+            }`.toLowerCase()
+            const isDashboardOverviewShot =
+              refs.includes('a1f14edc-c990-4647-af96-9bc80b9b7d24') ||
+              refs.includes('frame+6+%282%29.png') ||
+              refs.includes('frame+6+(2).png')
+            if (!isDashboardOverviewShot) return
+            const row = img.closest('.sqs-row')
+            const block = img.closest('.sqs-block')
+            if (block) block.remove()
+            cleanupRow(row)
+          })
+
+          const searchBrowseRow = Array.from(mainContent.querySelectorAll('.sqs-row')).find((row) => {
+            const nonSpacerCols = Array.from(row.querySelectorAll(':scope > .col')).filter((col) => !isSpacerOnlyCol(col))
+            if (nonSpacerCols.length < 2) return false
+
+            const hasSearchCol = nonSpacerCols.some((col) => normalizeUsageText(col.textContent || '').includes('search view'))
+            const hasBrowseCol = nonSpacerCols.some((col) => normalizeUsageText(col.textContent || '').includes('browse view'))
+            const hasImagePair =
+              nonSpacerCols.filter((col) => {
+                const colText = normalizeUsageText(col.textContent || '')
+                return (colText.includes('search view') || colText.includes('browse view')) && col.querySelector('.sqs-block-image')
+              }).length >= 2
+
+            return hasSearchCol && hasBrowseCol && hasImagePair
+          })
+          if (searchBrowseRow) {
+            searchBrowseRow.classList.add('usage-search-browse-row')
+            Array.from(searchBrowseRow.querySelectorAll(':scope > .col')).forEach((col) => {
+              if (isSpacerOnlyCol(col)) {
+                col.remove()
+                return
+              }
+
+              const colText = normalizeUsageText(col.textContent || '')
+              if (!colText.includes('search view') && !colText.includes('browse view')) return
+
+              col.classList.add('usage-search-browse-col')
+
+              const mediaBlocks = Array.from(
+                col.querySelectorAll(':scope > .sqs-block.sqs-block-image, :scope > .sqs-block.image-block')
+              )
+              mediaBlocks.forEach((block) => block.classList.add('usage-search-browse-media'))
+
+              const htmlBlocks = Array.from(
+                col.querySelectorAll(':scope > .sqs-block.sqs-block-html, :scope > .sqs-block.html-block')
+              )
+              htmlBlocks.forEach((block) => {
+                const blockText = normalizeUsageText(block.textContent || '')
+                if (!blockText) {
+                  block.remove()
+                  return
+                }
+                block.classList.add('usage-search-browse-copy')
+                col.appendChild(block)
+              })
+            })
+          }
+
+          const usageHostCol = mainContent.querySelector('.sqs-layout > .row.sqs-row > .col')
+          if (usageHostCol) {
+            const usageDashboardSummaryBlock = Array.from(
+              usageHostCol.querySelectorAll(':scope > .sqs-block.sqs-block-html, :scope > .sqs-block.html-block')
+            ).find((block) =>
+              normalizeUsageText(block.textContent || '').startsWith('after build search query, display usage dashboard')
+            )
+            if (usageDashboardSummaryBlock) usageDashboardSummaryBlock.remove()
+
+            const terminologyBlock = Array.from(
+              usageHostCol.querySelectorAll(':scope > .sqs-block.sqs-block-html, :scope > .sqs-block.html-block')
+            ).find((block) => {
+              const text = normalizeUsageText(block.textContent || '')
+              return text.includes('attribute (region)') && text.includes('entity (nam, emea, apac)')
+            })
+
+            const findTerminologyMediaRow = (startNode) => {
+              let cursor = startNode?.nextElementSibling || null
+              while (cursor) {
+                const cursorText = normalizeUsageText(cursor.textContent || '')
+                if (
+                  cursor.matches('.sqs-block.sqs-block-html, .sqs-block.html-block') &&
+                  cursorText.includes('problem overview')
+                ) {
+                  return null
+                }
+
+                if (cursor.classList.contains('sqs-row')) {
+                  Array.from(cursor.querySelectorAll(':scope > .col')).forEach((col) => {
+                    if (isSpacerOnlyCol(col)) col.remove()
+                  })
+
+                  const cols = Array.from(cursor.querySelectorAll(':scope > .col'))
+                  const hasTextCol = cols.some((col) =>
+                    col.querySelector(':scope > .sqs-block.sqs-block-html, :scope > .sqs-block.html-block')
+                  )
+                  const hasImageCol = cols.some((col) =>
+                    col.querySelector(':scope > .sqs-block.sqs-block-image, :scope > .sqs-block.image-block')
+                  )
+                  if (hasImageCol && !hasTextCol) return cursor
+                }
+
+                cursor = cursor.nextElementSibling
+              }
+              return null
+            }
+
+            if (terminologyBlock) {
+              const terminologyMediaRow = findTerminologyMediaRow(terminologyBlock)
+              const mediaSourceCol = terminologyMediaRow
+                ? Array.from(terminologyMediaRow.querySelectorAll(':scope > .col')).find((col) =>
+                    col.querySelector(':scope > .sqs-block.sqs-block-image, :scope > .sqs-block.image-block')
+                  )
+                : null
+
+              if (terminologyMediaRow && mediaSourceCol) {
+                const mediaBlocks = Array.from(
+                  mediaSourceCol.querySelectorAll(':scope > .sqs-block.sqs-block-image, :scope > .sqs-block.image-block')
+                )
+                if (mediaBlocks.length) {
+                  const terminologyRow = document.createElement('div')
+                  terminologyRow.className = 'row sqs-row usage-terminology-row'
+
+                  const textCol = document.createElement('div')
+                  textCol.className = 'col sqs-col-6 span-6 usage-terminology-text-col'
+
+                  const mediaCol = document.createElement('div')
+                  mediaCol.className = 'col sqs-col-6 span-6 usage-terminology-media-col'
+
+                  terminologyBlock.classList.add('usage-terminology-copy')
+                  textCol.appendChild(terminologyBlock)
+
+                  mediaBlocks.forEach((block) => {
+                    block.classList.add('usage-terminology-media')
+                    mediaCol.appendChild(block)
+                  })
+
+                  terminologyRow.appendChild(textCol)
+                  terminologyRow.appendChild(mediaCol)
+                  const inserted = safeInsertBefore(usageHostCol, terminologyRow, terminologyMediaRow)
+                  if (inserted) terminologyMediaRow.remove()
+                }
+              }
+            }
+
+            const problemSummaryBlocks = Array.from(
+              usageHostCol.querySelectorAll(':scope > .sqs-block.sqs-block-html, :scope > .sqs-block.html-block')
+            ).filter((block) => {
+              const text = normalizeUsageText(block.textContent || '')
+              return /0[1-3]\s+users/.test(text) && text.includes('problem') && text.includes('design goal')
+            })
+
+            const isProblemSummaryBlock = (node) => {
+              if (!node?.matches?.('.sqs-block.sqs-block-html, .sqs-block.html-block')) return false
+              const text = normalizeUsageText(node.textContent || '')
+              return /0[1-3]\s+users/.test(text) && text.includes('problem') && text.includes('design goal')
+            }
+
+            const findNextProblemMediaSection = (startNode) => {
+              const textBlocks = []
+              let cursor = startNode.nextElementSibling
+              while (cursor) {
+                const cursorText = normalizeUsageText(cursor.textContent || '')
+                if (
+                  cursor.matches('.sqs-block.sqs-block-html, .sqs-block.html-block') &&
+                  cursorText.startsWith('design: step back and replicate users')
+                ) {
+                  return { row: null, textBlocks }
+                }
+
+                if (isProblemSummaryBlock(cursor)) {
+                  return { row: null, textBlocks }
+                }
+
+                if (cursor.classList.contains('sqs-row')) {
+                  const mediaCol = Array.from(cursor.querySelectorAll(':scope > .col')).find((col) =>
+                    col.querySelector(':scope > .sqs-block.sqs-block-image, :scope > .sqs-block.image-block')
+                  )
+                  if (mediaCol) return { row: cursor, textBlocks }
+                }
+
+                if (cursor.matches('.sqs-block.sqs-block-html, .sqs-block.html-block')) {
+                  textBlocks.push(cursor)
+                }
+                cursor = cursor.nextElementSibling
+              }
+              return { row: null, textBlocks }
+            }
+
+            problemSummaryBlocks.forEach((summaryBlock) => {
+              const { row: targetRow, textBlocks } = findNextProblemMediaSection(summaryBlock)
+              if (!targetRow) return
+
+              // Move the visual section row to the text anchor position so each 01/02/03 section stays contiguous.
+              safeInsertBefore(usageHostCol, targetRow, summaryBlock)
+
+              Array.from(targetRow.querySelectorAll(':scope > .col')).forEach((col) => {
+                if (isSpacerOnlyCol(col)) col.remove()
+              })
+
+              const rowCols = Array.from(targetRow.querySelectorAll(':scope > .col'))
+              const mediaCol =
+                rowCols.find((col) =>
+                  col.querySelector(':scope > .sqs-block.sqs-block-image, :scope > .sqs-block.image-block')
+                ) || null
+              let textCol =
+                rowCols.find(
+                  (col) =>
+                    col.querySelector(':scope > .sqs-block.sqs-block-html, :scope > .sqs-block.html-block') &&
+                    !col.querySelector(':scope > .sqs-block.sqs-block-image, :scope > .sqs-block.image-block')
+                ) || null
+
+              if (!mediaCol) return
+
+              if (!textCol) {
+                textCol = document.createElement('div')
+                textCol.className = 'col sqs-col-6 span-6 usage-problem-text-col'
+                safeInsertBefore(targetRow, textCol, mediaCol)
+              }
+
+              const blocksForText = [summaryBlock, ...textBlocks].filter((block) => block?.parentElement)
+              const insertAnchor =
+                textCol.querySelector(':scope > .sqs-block.sqs-block-html, :scope > .sqs-block.html-block') || textCol.firstChild
+
+              blocksForText.forEach((block) => {
+                block.classList.add('usage-problem-section-copy')
+                const inserted = insertAnchor ? safeInsertBefore(textCol, block, insertAnchor) : false
+                if (!inserted) textCol.appendChild(block)
+                block
+                  .querySelectorAll('h1, h2, h3, h4, p, li')
+                  .forEach((node) => node.classList.add('usage-full-width-copy'))
+              })
+
+              targetRow.classList.add('usage-problem-row')
+              const summaryText = normalizeUsageText(summaryBlock.textContent || '')
+              if (summaryText.includes('02 users')) targetRow.classList.add('usage-problem-row-02')
+              if (summaryText.includes('03 users')) targetRow.classList.add('usage-problem-row-03')
+              textCol.classList.add('usage-problem-text-col')
+              mediaCol.classList.add('usage-problem-media-col')
+              mediaCol.querySelectorAll('.sqs-block-image').forEach((block) => block.classList.add('usage-problem-media'))
+            })
+
+            const problemOneTextSnippets = [
+              '01 users wants to see all 8 regions but current design only display 3',
+              'problem: displaying all attributes can limit the number of entities presented design goal: display more featured entities in ui',
+              'as we added more filters, the browse drawer expanded to over 32 attributes and over 100 entities',
+              'for example, a user may want to see all 8 supercountries in the region attribute, but the current design only displays 3',
+            ]
+
+            Array.from(usageHostCol.querySelectorAll('.sqs-block.sqs-block-html, .sqs-block.html-block')).forEach((block) => {
+              if (block.closest('.usage-problem-text-col')) return
+              const text = normalizeUsageText(block.textContent || '')
+              if (!text) return
+              const shouldRemoveProblemOneGhostBlock = problemOneTextSnippets.some((snippet) => text.includes(snippet))
+              if (shouldRemoveProblemOneGhostBlock) block.remove()
+            })
+          }
+
+          const stripInlineLeftMargin = (root) => {
+            if (!root) return
+            const targets = []
+            if (root.matches?.('h1, h2, h3, h4, h5, h6, p, li, blockquote')) targets.push(root)
+            targets.push(...root.querySelectorAll('h1, h2, h3, h4, h5, h6, p, li, blockquote'))
+            targets.forEach((node) => {
+              if (node.style?.marginLeft) node.style.removeProperty('margin-left')
+            })
+          }
+
+          const isTopLevelNodeBetween = (node, startNode, endNode = null) => {
+            if (!node || !startNode) return false
+            if (node === startNode) return true
+            const afterStart = !!(startNode.compareDocumentPosition(node) & Node.DOCUMENT_POSITION_FOLLOWING)
+            const beforeEnd = endNode ? !!(node.compareDocumentPosition(endNode) & Node.DOCUMENT_POSITION_FOLLOWING) : true
+            return afterStart && beforeEnd
+          }
+
+          const allHeadings = Array.from(mainContent.querySelectorAll('h1, h2, h3, h4'))
+          const problemOverviewHeading = allHeadings.find((heading) =>
+            normalizeUsageText(heading.textContent || '').includes('problem overview')
+          )
+          const problemThreeHeading = allHeadings.find((heading) => {
+            const text = normalizeUsageText(heading.textContent || '')
+            return text.includes('03 users') && text.includes('result in no results')
+          })
+          const designHeading = allHeadings.find((heading) =>
+            normalizeUsageText(heading.textContent || '').includes('design: step back and replicate users')
+          )
+          const deliverHeading = allHeadings.find((heading) =>
+            normalizeUsageText(heading.textContent || '').startsWith('deliver:')
+          )
+          const feedbackHeading = allHeadings.find((heading) =>
+            normalizeUsageText(heading.textContent || '').startsWith('feedback:')
+          )
+          if (problemOverviewHeading) problemOverviewHeading.classList.add('usage-problem-overview-heading')
+          if (problemThreeHeading) problemThreeHeading.classList.add('usage-problem-03-heading')
+          if (deliverHeading) deliverHeading.classList.add('usage-deliver-heading')
+
+          if (usageHostCol && deliverHeading && !usageHostCol.querySelector('.usage-deliver-media-row')) {
+            const deliverStartNode = deliverHeading.closest('.sqs-block, .sqs-row')
+            const deliverEndNode = feedbackHeading?.closest('.sqs-block, .sqs-row') || null
+            const deliverImageBlocks = []
+
+            let cursor = deliverStartNode?.nextElementSibling || null
+            while (cursor) {
+              if (deliverEndNode && cursor === deliverEndNode) break
+
+              if (cursor.matches('.sqs-block.sqs-block-image, .sqs-block.image-block')) {
+                deliverImageBlocks.push(cursor)
+              }
+
+              if (cursor.classList.contains('sqs-row')) {
+                Array.from(cursor.querySelectorAll(':scope > .col')).forEach((col) => {
+                  if (isSpacerOnlyCol(col)) col.remove()
+                })
+                const rowImages = Array.from(
+                  cursor.querySelectorAll(':scope > .col > .sqs-block.sqs-block-image, :scope > .col > .sqs-block.image-block')
+                )
+                deliverImageBlocks.push(...rowImages)
+              }
+
+              cursor = cursor.nextElementSibling
+            }
+
+            const uniqueDeliverImages = deliverImageBlocks.filter((block, index, arr) => arr.indexOf(block) === index)
+            if (uniqueDeliverImages.length >= 2) {
+              const firstImageBlock = uniqueDeliverImages[0]
+              const secondImageBlock = uniqueDeliverImages[1]
+              const firstSourceRow = firstImageBlock.closest('.sqs-row')
+              const secondSourceRow = secondImageBlock.closest('.sqs-row')
+              const firstTopLevelNode = findTopLevelChild(firstSourceRow || firstImageBlock, usageHostCol)
+              const feedbackTopLevelNode = findTopLevelChild(deliverEndNode, usageHostCol)
+              const insertAnchor = firstTopLevelNode || feedbackTopLevelNode || null
+
+              const deliverMediaRow = document.createElement('div')
+              deliverMediaRow.className = 'row sqs-row usage-deliver-media-row'
+
+              const leftCol = document.createElement('div')
+              leftCol.className = 'col sqs-col-6 span-6 usage-deliver-media-col'
+
+              const rightCol = document.createElement('div')
+              rightCol.className = 'col sqs-col-6 span-6 usage-deliver-media-col'
+
+              firstImageBlock.classList.add('usage-deliver-media')
+              secondImageBlock.classList.add('usage-deliver-media')
+              leftCol.appendChild(firstImageBlock)
+              rightCol.appendChild(secondImageBlock)
+              deliverMediaRow.appendChild(leftCol)
+              deliverMediaRow.appendChild(rightCol)
+
+              const inserted = safeInsertBefore(usageHostCol, deliverMediaRow, insertAnchor)
+              if (!inserted) usageHostCol.appendChild(deliverMediaRow)
+              cleanupRow(firstSourceRow)
+              if (secondSourceRow && secondSourceRow !== firstSourceRow) cleanupRow(secondSourceRow)
+            }
+          }
+
+          if (usageHostCol && feedbackHeading) {
+            const feedbackStartNode = feedbackHeading.closest('.sqs-block, .sqs-row')
+            let cursor = feedbackStartNode?.nextElementSibling || null
+
+            while (cursor) {
+              const cursorText = normalizeUsageText(cursor.textContent || '')
+              if (
+                cursor.matches('.sqs-block.sqs-block-html, .sqs-block.html-block') &&
+                cursorText.startsWith('future scope:')
+              ) {
+                break
+              }
+
+              if (cursor.classList.contains('sqs-row')) {
+                Array.from(cursor.querySelectorAll(':scope > .col')).forEach((col) => {
+                  if (isSpacerOnlyCol(col)) col.remove()
+                })
+
+                const rowCols = Array.from(cursor.querySelectorAll(':scope > .col'))
+                const textCols = rowCols.filter((col) =>
+                  col.querySelector(':scope > .sqs-block.sqs-block-html, :scope > .sqs-block.html-block')
+                )
+                const has68 = textCols.some((col) =>
+                  normalizeUsageText(col.textContent || '').includes('68% increase in satisfaction rate')
+                )
+                const has37 = textCols.some((col) =>
+                  normalizeUsageText(col.textContent || '').includes('37% reduce in api calls')
+                )
+
+                if (has68 && has37) {
+                  cursor.classList.add('usage-feedback-row')
+                  textCols.forEach((col) => {
+                    col.classList.add('usage-feedback-col')
+                    const text = normalizeUsageText(col.textContent || '')
+                    if (text.includes('68% increase')) col.classList.add('usage-feedback-col-left')
+                    if (text.includes('37% reduce')) col.classList.add('usage-feedback-col-right')
+                  })
+                  break
+                }
+              }
+
+              cursor = cursor.nextElementSibling
+            }
+          }
+
+          if (usageHostCol) {
+            const topLevelNodes = Array.from(usageHostCol.children).filter(
+              (node) => node.classList?.contains('sqs-block') || node.classList?.contains('sqs-row')
+            )
+
+            const problemStartNode = problemOverviewHeading?.closest('.sqs-block, .sqs-row') || null
+            const designStartNode = designHeading?.closest('.sqs-block, .sqs-row') || null
+            const deliverStartNode = deliverHeading?.closest('.sqs-block, .sqs-row') || null
+
+            if (problemStartNode) {
+              topLevelNodes.forEach((node) => {
+                if (isTopLevelNodeBetween(node, problemStartNode, designStartNode)) stripInlineLeftMargin(node)
+              })
+            }
+
+            if (designStartNode) {
+              topLevelNodes.forEach((node) => {
+                if (isTopLevelNodeBetween(node, designStartNode, deliverStartNode)) stripInlineLeftMargin(node)
+              })
+            }
+          }
+
+          if (designHeading) {
+            designHeading.classList.add('usage-design-main-heading')
+            const designStartRow = designHeading.closest('.sqs-row')
+            const designEndRow = deliverHeading?.closest('.sqs-row') || null
+
+            const isRowBetween = (row) => {
+              if (!designStartRow || row === designStartRow) return false
+              const afterStart = !!(designStartRow.compareDocumentPosition(row) & Node.DOCUMENT_POSITION_FOLLOWING)
+              const beforeEnd = designEndRow
+                ? !!(row.compareDocumentPosition(designEndRow) & Node.DOCUMENT_POSITION_FOLLOWING)
+                : true
+              return afterStart && beforeEnd
+            }
+
+            Array.from(mainContent.querySelectorAll('.sqs-row'))
+              .filter((row) => isRowBetween(row))
+              .forEach((row) => {
+                Array.from(row.querySelectorAll(':scope > .col')).forEach((col) => {
+                  if (isSpacerOnlyCol(col)) col.remove()
+                })
+
+                const directCols = Array.from(row.querySelectorAll(':scope > .col'))
+                const imageCols = directCols.filter((col) => col.querySelector(':scope > .sqs-block-image'))
+                const hasTextCol = directCols.some((col) => col.querySelector(':scope > .sqs-block-html, :scope > .html-block'))
+
+                if (imageCols.length >= 2 && !hasTextCol) {
+                  row.classList.add('usage-design-media-row')
+                  imageCols.forEach((col) => {
+                    col.classList.add('usage-design-media-col')
+                    col.querySelectorAll(':scope > .sqs-block-image').forEach((block) => block.classList.add('usage-design-media'))
+                  })
+                }
+              })
           }
         }
 
         if (slug === 'siri') {
+          const normalizeSiriText = (value = '') =>
+            value
+              .replace(/\s+/g, ' ')
+              .replace(/\s*[—–-]+\s*$/, '')
+              .trim()
+
+          const toDocOrder = (nodes) =>
+            nodes.slice().sort((a, b) => {
+              if (a === b) return 0
+              return a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1
+            })
+
+          const findImageBlockByMatcher = (matcher) => {
+            const image = Array.from(mainContent.querySelectorAll('.sqs-block-image img')).find((img) => {
+              const refs = `${img.getAttribute('src') || ''} ${img.getAttribute('data-src') || ''} ${
+                img.getAttribute('data-image') || ''
+              }`
+                .replace(/\s+/g, ' ')
+                .toLowerCase()
+              return matcher(refs)
+            })
+            return image?.closest('.sqs-block-image') || null
+          }
+
+          const findStepBlock = (stepNumber) =>
+            Array.from(mainContent.querySelectorAll('.sqs-block.sqs-block-html, .sqs-block.html-block')).find((block) =>
+              normalizeSiriText(block.textContent || '').toLowerCase().startsWith(`step ${stepNumber}`)
+            ) || null
+
           const siriMainTitle = Array.from(mainContent.querySelectorAll('h1, h2')).find((node) =>
             (node.textContent || '').toLowerCase().includes('hey siri')
           )
           if (siriMainTitle) {
+            siriMainTitle.textContent = 'Hey Siri, Help me pick a lunar new year gift'
             siriMainTitle.classList.add('siri-main-title')
+          }
+
+          const siriLabelRules = [
+            { matcher: /^background\b/i, label: 'Background' },
+            { matcher: /^challenges?\b/i, label: 'Challenges' },
+            { matcher: /^(solution|soluiton)\b/i, label: 'Solution' },
+            { matcher: /^design process\b/i, label: 'Design process' },
+          ]
+
+          mainContent.querySelectorAll('p, h2, h3').forEach((node) => {
+            const text = normalizeSiriText(node.textContent || '')
+            if (!text || text.length > 28) return
+            const rule = siriLabelRules.find((entry) => entry.matcher.test(text))
+            if (!rule) return
+            node.textContent = rule.label
+            node.classList.add('siri-section-label')
+          })
+
+          mainContent.querySelectorAll('h1, h2, h3, p, li, blockquote').forEach((node) => {
+            node.classList.add('siri-full-width-copy')
+          })
+
+          const siriMockupHeading = Array.from(mainContent.querySelectorAll('h2, h3')).find((node) =>
+            normalizeSiriText(node.textContent || '').toLowerCase().includes('05. mockups that well merge graphical and voice interface')
+          )
+          if (siriMockupHeading) {
+            siriMockupHeading.textContent = '05. Mockups that well merge graphical and voice interface'
+          }
+
+          const siriLabelsToRemove = new Set(['takeaways', 'design process'])
+          mainContent.querySelectorAll('p, h2, h3').forEach((node) => {
+            if (!siriLabelsToRemove.has(normalizeSiriText(node.textContent || '').toLowerCase())) return
+            const block = node.closest('.sqs-block')
+            if (block) {
+              block.remove()
+            } else {
+              node.remove()
+            }
+          })
+
+          const siriBackgroundHeading = Array.from(mainContent.querySelectorAll('h2')).find((node) => {
+            const text = normalizeSiriText(node.textContent || '').toLowerCase()
+            return (
+              text.includes('creating engaging and personalized gift recommendations in siri') ||
+              text.includes('creating engaging personal gift recommendation in siri')
+            )
+          })
+          if (siriBackgroundHeading) {
+            const backgroundRow = siriBackgroundHeading.closest('.sqs-row')
+            const backgroundBlock = siriBackgroundHeading.closest('.sqs-block')
+            if (backgroundRow) {
+              backgroundRow.remove()
+            } else if (backgroundBlock) {
+              backgroundBlock.remove()
+            } else {
+              siriBackgroundHeading.remove()
+            }
+          }
+
+          const siriSolutionHeading = Array.from(mainContent.querySelectorAll('h2')).find((node) => {
+            const text = normalizeSiriText(node.textContent || '').toLowerCase()
+            return (
+              text.includes('keyword-based gift recommendation via conversational ai') ||
+              text.includes('solution: keyword-based gift recommendation via conversational ai')
+            )
+          })
+          if (siriSolutionHeading) {
+            const solutionRow = siriSolutionHeading.closest('.sqs-row')
+            const solutionBlock = siriSolutionHeading.closest('.sqs-block')
+            if (solutionRow) {
+              solutionRow.remove()
+            } else if (solutionBlock) {
+              solutionBlock.remove()
+            } else {
+              siriSolutionHeading.remove()
+            }
+          }
+
+          mainContent.querySelectorAll('.sqs-block-image img').forEach((img) => {
+            const refs = `${img.getAttribute('src') || ''} ${img.getAttribute('data-src') || ''} ${
+              img.getAttribute('data-image') || ''
+            }`.toLowerCase()
+            if (
+              (refs.includes('1624104845620-3xytke7txuoqcm8y5krm') &&
+                (refs.includes('frame%2b1.jpg') || refs.includes('frame+1.jpg'))) ||
+              refs.includes('5b44330a049e86cae8ae66e5_home_manager.png')
+            ) {
+              const block = img.closest('.sqs-block')
+              if (block) {
+                block.remove()
+              } else {
+                img.remove()
+              }
+            }
+          })
+
+          const siriOverviewSections = [
+            {
+              key: 'background',
+              label: 'Background',
+              headingMatcher: 'creating engaging and personalized gift recommendations in siri',
+              headingText: 'Creating engaging personal gift recommendation in Siri',
+            },
+            {
+              key: 'challenges',
+              label: 'Challenges',
+              headingMatcher: 'how do we normalize the gift recommendations process in the form of voice assistant',
+              headingText: 'How do we normalize the gift recommendation process in voice assistant form?',
+            },
+            {
+              key: 'solution',
+              label: 'Solution',
+              headingMatcher: 'keyword-based gift recommendation via conversational ai',
+              headingText: 'Keyword-based gift recommendation via conversational AI',
+            },
+          ]
+
+          siriOverviewSections.forEach(({ key, label, headingMatcher, headingText }) => {
+            const heading = Array.from(mainContent.querySelectorAll('h2')).find((node) =>
+              normalizeSiriText(node.textContent || '').toLowerCase().includes(headingMatcher)
+            )
+            if (!heading) return
+
+            heading.textContent = `${label}: ${headingText}`
+            heading.classList.add('siri-overview-heading', `siri-overview-heading--${key}`)
+
+            const headingScope = heading.parentElement
+            if (headingScope) {
+              Array.from(headingScope.querySelectorAll('p.siri-section-label')).forEach((node) => {
+                if (normalizeSiriText(node.textContent || '').toLowerCase() === label.toLowerCase()) {
+                  node.remove()
+                }
+              })
+            }
+
+            const overviewRow = heading.closest('.sqs-row')
+            if (overviewRow) overviewRow.classList.add('siri-overview-row', `siri-overview-row--${key}`)
+          })
+
+          mainContent.querySelectorAll('h2, h3').forEach((heading) => {
+            const headingText = normalizeSiriText(heading.textContent || '')
+            const stepMatch = headingText.match(/^(\d{2})\./)
+            if (!stepMatch) return
+
+            const stepNumber = Number(stepMatch[1])
+            heading.classList.add('siri-process-step-heading', `siri-process-step-heading--${stepNumber}`)
+
+            const stepRow = heading.closest('.sqs-row')
+            if (stepRow && stepNumber >= 1 && stepNumber <= 3) {
+              stepRow.classList.add('siri-process-text-row', `siri-process-text-row--${stepNumber}`)
+            }
+          })
+
+          ;[1, 2, 3].forEach((stepNumber) => {
+            if (mainContent.querySelector(`.siri-process-text-row--${stepNumber}.siri-process-text-row--rebuilt`)) return
+
+            const stepHeading = Array.from(mainContent.querySelectorAll('h2, h3')).find((node) =>
+              normalizeSiriText(node.textContent || '').startsWith(String(stepNumber).padStart(2, '0') + '.')
+            )
+            if (!stepHeading) return
+
+            const sourceRow = stepHeading.closest('.sqs-row')
+            const headingBlock = stepHeading.closest('.sqs-block')
+            if (!sourceRow || !headingBlock) return
+
+            const bodyBlock = Array.from(sourceRow.querySelectorAll('.sqs-block.sqs-block-html, .sqs-block.html-block'))
+              .filter((block) => block !== headingBlock)
+              .find((block) => {
+                const firstParagraph = block.querySelector('p')
+                if (!firstParagraph) return false
+                const text = normalizeSiriText(block.textContent || '').toLowerCase()
+                if (!text) return false
+                if (/^\d{2}\./.test(text)) return false
+                return true
+              })
+
+            if (!bodyBlock) return
+
+            const rebuiltRow = doc.createElement('div')
+            rebuiltRow.className = `row sqs-row siri-process-text-row siri-process-text-row--${stepNumber} siri-process-text-row--rebuilt`
+
+            const headingCol = doc.createElement('div')
+            headingCol.className = 'col sqs-col-6 span-6 siri-process-text-col siri-process-text-col--heading'
+
+            const bodyCol = doc.createElement('div')
+            bodyCol.className = 'col sqs-col-6 span-6 siri-process-text-col siri-process-text-col--body'
+
+            headingCol.appendChild(headingBlock)
+            bodyCol.appendChild(bodyBlock)
+            rebuiltRow.appendChild(headingCol)
+            rebuiltRow.appendChild(bodyCol)
+
+            sourceRow.insertAdjacentElement('beforebegin', rebuiltRow)
+            sourceRow.remove()
+          })
+
+          const stepFourHeading = Array.from(mainContent.querySelectorAll('h2, h3')).find((node) =>
+            normalizeSiriText(node.textContent || '').startsWith('04.')
+          )
+          if (stepFourHeading && !mainContent.querySelector('.siri-step-four-heading-row')) {
+            const stepFourSourceRow = stepFourHeading.closest('.sqs-row')
+            const stepFourHeadingCol = stepFourHeading.closest('.col')
+            const stepFourHeadingBlock = stepFourHeading.closest('.sqs-block')
+
+            if (stepFourSourceRow && stepFourHeadingCol && stepFourHeadingBlock) {
+              const stripColumnSpanClasses = (colNode) => {
+                colNode.classList.forEach((className) => {
+                  if (/^sqs-col-\d+$/.test(className) || /^span-\d+$/.test(className)) {
+                    colNode.classList.remove(className)
+                  }
+                })
+              }
+
+              const stepFourBodyBlocks = Array.from(stepFourSourceRow.querySelectorAll('.sqs-block'))
+                .filter((block) => block !== stepFourHeadingBlock)
+                .filter((block) => !block.classList.contains('spacer-block') && !block.classList.contains('sqs-block-spacer'))
+
+              const stepFourHeadingHtml = stepFourHeading.closest('.sqs-html-content')
+              if (stepFourHeadingHtml) {
+                const introNodes = []
+                let cursor = stepFourHeading.nextSibling
+                while (cursor) {
+                  const current = cursor
+                  cursor = cursor.nextSibling
+                  if (current.nodeType === Node.TEXT_NODE && !(current.textContent || '').trim()) continue
+                  introNodes.push(current)
+                }
+
+                if (introNodes.length) {
+                  const introBlock = doc.createElement('div')
+                  introBlock.className = 'sqs-block html-block sqs-block-html siri-step-four-intro-block'
+
+                  const introBlockContent = doc.createElement('div')
+                  introBlockContent.className = 'sqs-block-content'
+
+                  const introHtml = doc.createElement('div')
+                  introHtml.className = 'sqs-html-content'
+                  introNodes.forEach((node) => introHtml.appendChild(node))
+
+                  introBlockContent.appendChild(introHtml)
+                  introBlock.appendChild(introBlockContent)
+                  stepFourBodyBlocks.unshift(introBlock)
+                }
+              }
+
+              stepFourSourceRow.classList.add('siri-step-four-heading-row')
+              stepFourHeadingBlock.classList.add('siri-step-four-heading-block')
+              stepFourHeading.querySelectorAll('br').forEach((br) => br.replaceWith(' '))
+              stripColumnSpanClasses(stepFourHeadingCol)
+              stepFourHeadingCol.classList.add('sqs-col-12', 'span-12')
+
+              Array.from(stepFourHeadingCol.querySelectorAll(':scope > .sqs-block')).forEach((block) => {
+                if (block !== stepFourHeadingBlock) block.remove()
+              })
+
+              Array.from(stepFourSourceRow.children)
+                .filter((child) => child.classList.contains('col') && child !== stepFourHeadingCol)
+                .forEach((col) => col.remove())
+
+              if (stepFourBodyBlocks.length) {
+                const stepFourContentRow = doc.createElement('div')
+                stepFourContentRow.className = 'row sqs-row siri-step-four-content-row'
+
+                const stepFourContentCol = doc.createElement('div')
+                stepFourContentCol.className = 'col sqs-col-12 span-12 siri-step-four-content-col'
+
+                stepFourBodyBlocks.forEach((block) => stepFourContentCol.appendChild(block))
+                stepFourContentRow.appendChild(stepFourContentCol)
+                stepFourSourceRow.insertAdjacentElement('afterend', stepFourContentRow)
+              }
+            }
+          }
+
+          const stepFiveHeading = Array.from(mainContent.querySelectorAll('h2, h3')).find((node) =>
+            normalizeSiriText(node.textContent || '').startsWith('05.')
+          )
+          if (stepFiveHeading) {
+            const stepFiveRow = stepFiveHeading.closest('.sqs-row')
+            const stepFiveCol = stepFiveHeading.closest('.col')
+            const stepFiveBlock = stepFiveHeading.closest('.sqs-block')
+
+            if (stepFiveRow && stepFiveCol && stepFiveBlock) {
+              stepFiveHeading.querySelectorAll('br').forEach((br) => br.replaceWith(' '))
+              stepFiveHeading.textContent = (stepFiveHeading.textContent || '').replace(/\s+/g, ' ').trim()
+
+              stepFiveRow.classList.add('siri-step-five-row')
+              stepFiveBlock.classList.add('siri-step-five-heading-block')
+
+              stepFiveCol.classList.forEach((className) => {
+                if (/^sqs-col-\d+$/.test(className) || /^span-\d+$/.test(className)) {
+                  stepFiveCol.classList.remove(className)
+                }
+              })
+              stepFiveCol.classList.add('sqs-col-12', 'span-12')
+
+              Array.from(stepFiveRow.children)
+                .filter((child) => child.classList.contains('col') && child !== stepFiveCol)
+                .forEach((col) => {
+                  const hasMeaningfulContent = col.querySelector(
+                    '.sqs-block-image, .sqs-video-wrapper, iframe, video, h1, h2, h3, h4, h5, h6, p, ul, ol, blockquote'
+                  )
+                  const hasSpacer = col.querySelector('.spacer-block, .sqs-block-spacer')
+                  if (!hasMeaningfulContent && hasSpacer) col.remove()
+                })
+            }
           }
 
           mainContent.querySelectorAll('.sqs-block-image img').forEach((img) => {
@@ -756,10 +1884,285 @@ export default function LegacyProjectContent({ path }) {
             if (imageBlock) imageBlock.classList.add('siri-logo-media')
           })
 
+          const siriProcessVisualOne = findImageBlockByMatcher(
+            (refs) => refs.includes('1624102635329') && refs.includes('frame+2.png')
+          )
+          const siriProcessVisualTwo = findImageBlockByMatcher(
+            (refs) => refs.includes('1623076563939') && refs.includes('frame+1.png')
+          )
+          const siriProcessVisualThree = findImageBlockByMatcher(
+            (refs) => refs.includes('1624100820390') && (refs.includes('1%402x.png') || refs.includes('1@2x.png'))
+          )
+
+          if (siriProcessVisualOne) siriProcessVisualOne.classList.add('siri-process-visual', 'siri-process-visual--one')
+          if (siriProcessVisualTwo) siriProcessVisualTwo.classList.add('siri-process-visual', 'siri-process-visual--two')
+          if (siriProcessVisualThree) {
+            siriProcessVisualThree.classList.add(
+              'siri-process-visual',
+              'siri-process-visual--three',
+              'siri-process-visual--carded'
+            )
+          }
+
+          ;[siriProcessVisualOne, siriProcessVisualTwo, siriProcessVisualThree].filter(Boolean).forEach((visual) => {
+            const visualCol = visual.closest('.col')
+            const visualRow = visual.closest('.sqs-row')
+
+            if (visualCol) {
+              visualCol.classList.remove('sqs-col-11', 'span-11', 'sqs-col-10', 'span-10', 'sqs-col-9', 'span-9', 'sqs-col-8', 'span-8', 'sqs-col-7', 'span-7', 'sqs-col-6', 'span-6')
+              visualCol.classList.add('sqs-col-12', 'span-12', 'siri-process-visual-col')
+            }
+
+            if (!visualRow) return
+            visualRow.classList.add('siri-process-visual-row')
+
+            Array.from(visualRow.children)
+              .filter((child) => child.classList.contains('col') && child !== visualCol)
+              .forEach((col) => {
+                const hasMeaningfulContent = col.querySelector(
+                  '.sqs-block-image, .sqs-video-wrapper, iframe, video, h1, h2, h3, h4, h5, h6, p, ul, ol, blockquote'
+                )
+                const hasSpacer = col.querySelector('.spacer-block, .sqs-block-spacer')
+                const isEmptySpacerCol = !hasMeaningfulContent && !!hasSpacer
+
+                if (isEmptySpacerCol) col.remove()
+              })
+          })
+
+          const userLabel = Array.from(mainContent.querySelectorAll('p')).find(
+            (node) => normalizeSiriText(node.textContent || '').toLowerCase() === 'user'
+          )
+          const systemLabel = Array.from(mainContent.querySelectorAll('p')).find(
+            (node) => normalizeSiriText(node.textContent || '').toLowerCase() === 'system'
+          )
+
+          if (userLabel) {
+            userLabel.textContent = 'User'
+            userLabel.classList.add('siri-dialogue-label', 'siri-dialogue-label--user')
+          }
+          if (systemLabel) {
+            systemLabel.textContent = 'System'
+            systemLabel.classList.add('siri-dialogue-label', 'siri-dialogue-label--system')
+          }
+
+          const userColumn = userLabel?.closest('.col') || null
+          const systemTopColumn = systemLabel?.closest('.col.sqs-col-6') || null
+          const dialogueRow = userColumn?.closest('.sqs-row') || null
+
+          if (dialogueRow && systemTopColumn && dialogueRow.contains(systemTopColumn)) {
+            dialogueRow.classList.add('siri-dialogue-row')
+            userColumn.classList.add('siri-dialogue-column', 'siri-dialogue-column--user')
+            systemTopColumn.classList.add('siri-dialogue-column', 'siri-dialogue-column--system')
+
+            const systemInnerRow = systemTopColumn.querySelector(':scope > .sqs-row')
+            if (systemInnerRow) systemInnerRow.classList.add('siri-dialogue-system-row')
+          }
+
+          const userCardBlock = userColumn?.querySelector('.sqs-block-code, .code-block')
+          const systemCardBlock = systemTopColumn?.querySelector('.sqs-block-code, .code-block')
+          if (userCardBlock) userCardBlock.classList.add('siri-dialogue-card', 'siri-dialogue-card--user')
+          if (systemCardBlock) systemCardBlock.classList.add('siri-dialogue-card', 'siri-dialogue-card--system')
+
+          const embedDialogueLabelInCard = (labelNode, cardBlock, role, labelText) => {
+            if (!labelNode || !cardBlock) return
+
+            const cardContent =
+              cardBlock.querySelector(role === 'user' ? '.div1' : '.div2') ||
+              cardBlock.querySelector('.div1, .div2') ||
+              cardBlock.querySelector('.sqs-code-container')
+
+            if (cardContent) {
+              const existing = cardContent.querySelector(`.siri-dialogue-label.siri-dialogue-label--${role}`)
+              if (existing) {
+                existing.textContent = labelText
+              } else {
+                const cardLabel = doc.createElement('p')
+                cardLabel.className = `siri-dialogue-label siri-dialogue-label--${role} siri-dialogue-label--inside`
+                cardLabel.textContent = labelText
+                cardContent.prepend(cardLabel)
+              }
+            }
+
+            const labelBlock = labelNode.closest('.sqs-block')
+            const labelBlockText = normalizeSiriText(labelBlock?.textContent || '').toLowerCase()
+            if (labelBlock && labelBlockText === labelText.toLowerCase()) {
+              labelBlock.remove()
+            } else {
+              labelNode.remove()
+            }
+          }
+
+          embedDialogueLabelInCard(userLabel, userCardBlock, 'user', 'User')
+          embedDialogueLabelInCard(systemLabel, systemCardBlock, 'system', 'System')
+
+          const mockupSteps = [
+            {
+              step: 1,
+              media: findImageBlockByMatcher((refs) => refs.includes('1623581769643') && refs.includes('con1.png')),
+              copy: findStepBlock(1),
+            },
+            {
+              step: 2,
+              media: findImageBlockByMatcher((refs) => refs.includes('1624084383042') && refs.includes('frame+12.png')),
+              copy: findStepBlock(2),
+            },
+            {
+              step: 3,
+              media: findImageBlockByMatcher((refs) => refs.includes('1624084307357') && refs.includes('frame+4.png')),
+              copy: findStepBlock(3),
+            },
+          ]
+
+          const hasAllMockupSteps = mockupSteps.every((entry) => entry.media && entry.copy)
+          if (hasAllMockupSteps && !mainContent.querySelector('.siri-mockup-grid')) {
+            const sourceRows = Array.from(
+              new Set(
+                mockupSteps.flatMap(({ media, copy }) => [media?.closest('.sqs-row'), copy?.closest('.sqs-row')]).filter(Boolean)
+              )
+            )
+            const [anchorRow] = toDocOrder(sourceRows)
+
+            if (anchorRow) {
+              const rebuiltRow = doc.createElement('div')
+              rebuiltRow.className = 'row sqs-row siri-mockup-grid'
+
+              mockupSteps.forEach(({ step, media, copy }) => {
+                if (!media || !copy) return
+
+                const col = doc.createElement('div')
+                col.className = 'col sqs-col-4 span-4 siri-mockup-grid-col'
+
+                const card = doc.createElement('div')
+                card.className = 'siri-mockup-card'
+
+                media.classList.add('siri-mockup-media', `siri-mockup-media--step-${step}`)
+                copy.classList.add('siri-mockup-copy', `siri-mockup-copy--step-${step}`)
+
+                const mockupStepHeading = copy.querySelector('h3, h2')
+                if (mockupStepHeading) mockupStepHeading.classList.add('siri-mockup-step-title')
+                const mockupStepHeadingStrong = copy.querySelector('p strong')
+                if (mockupStepHeadingStrong) mockupStepHeadingStrong.classList.add('siri-mockup-step-title')
+
+                card.appendChild(media)
+                card.appendChild(copy)
+                col.appendChild(card)
+                rebuiltRow.appendChild(col)
+              })
+
+              anchorRow.insertAdjacentElement('beforebegin', rebuiltRow)
+              sourceRows.forEach((row) => row.remove())
+            }
+          }
+
+          const conciseTakeawayCopyHeading = Array.from(mainContent.querySelectorAll('h2')).find((heading) =>
+            normalizeSiriText(heading.textContent || '')
+              .toLowerCase()
+              .includes('a concise interaction flow is mandatory for multimodal interface')
+          )
+          const iterativeTakeawayCopyHeading = Array.from(mainContent.querySelectorAll('h2')).find((heading) =>
+            normalizeSiriText(heading.textContent || '')
+              .toLowerCase()
+              .includes('iterative disambiguate process and adaptive function framework')
+          )
+
+          const conciseTakeawayCopy = conciseTakeawayCopyHeading?.closest('.sqs-block') || null
+          const iterativeTakeawayCopy = iterativeTakeawayCopyHeading?.closest('.sqs-block') || null
+
+          const conciseTakeawayMedia = findImageBlockByMatcher(
+            (refs) => refs.includes('1624093674086') && refs.includes('0_9pyynvro2pcd3kuu')
+          )
+          const iterativeTakeawayMedia = findImageBlockByMatcher(
+            (refs) => refs.includes('1624092758136') && refs.includes('home_manager')
+          )
+
+          // If the original iterative image is missing, reuse 0_9Pyy... for the iterative card (user-requested placement).
+          const reuseConciseMediaForIterative =
+            !!iterativeTakeawayCopy && !iterativeTakeawayMedia && !!conciseTakeawayMedia
+
+          const takeawayEntries = [
+            {
+              key: 'concise',
+              copy: conciseTakeawayCopy,
+              media: reuseConciseMediaForIterative ? null : conciseTakeawayMedia,
+            },
+            {
+              key: 'iterative',
+              copy: iterativeTakeawayCopy,
+              media: iterativeTakeawayMedia || conciseTakeawayMedia || null,
+            },
+          ].filter(({ copy }) => !!copy)
+
+          if (takeawayEntries.length && !mainContent.querySelector('.siri-takeaway-grid')) {
+            const sourceRows = Array.from(
+              new Set(takeawayEntries.flatMap(({ copy, media }) => [copy?.closest('.sqs-row'), media?.closest('.sqs-row')]).filter(Boolean))
+            )
+            const [anchorRow] = toDocOrder(sourceRows)
+
+            if (anchorRow) {
+              const rebuiltRow = doc.createElement('div')
+              rebuiltRow.className = 'row sqs-row siri-takeaway-grid'
+
+              takeawayEntries.forEach(({ key, copy, media }) => {
+                if (!copy) return
+
+                const col = doc.createElement('div')
+                col.className = 'col sqs-col-4 span-4 siri-takeaway-grid-col'
+
+                const card = doc.createElement('div')
+                card.className = 'siri-takeaway-card'
+
+                copy.classList.add('siri-takeaway-copy')
+                if (media) {
+                  media.classList.add('siri-takeaway-media')
+                } else {
+                  card.classList.add('siri-takeaway-card--no-media')
+                }
+
+                const takeawayHeading = copy.querySelector('h2, h3')
+                if (takeawayHeading) {
+                  takeawayHeading.classList.add('siri-takeaway-card-heading')
+                  if (key === 'iterative') {
+                    takeawayHeading.classList.add('siri-takeaway-heading--iterative')
+                  }
+                  card.appendChild(takeawayHeading)
+                }
+
+                card.appendChild(copy)
+                if (media) card.appendChild(media)
+                col.appendChild(card)
+                rebuiltRow.appendChild(col)
+              })
+
+              anchorRow.insertAdjacentElement('beforebegin', rebuiltRow)
+              sourceRows.forEach((row) => row.remove())
+            }
+          }
+
           mainContent.querySelectorAll('.sqs-row').forEach((row) => {
             const rowText = (row.textContent || '').toLowerCase()
             if (rowText.includes('hey siri') && row.querySelector('.siri-logo-media')) {
               row.classList.add('siri-hero-row')
+
+              const rowCols = Array.from(row.children).filter((child) => child.classList.contains('col'))
+              const heroTextCol = rowCols.find((col) => col.querySelector('h1, h2'))
+              if (heroTextCol) {
+                heroTextCol.classList.remove('sqs-col-8', 'span-8')
+                heroTextCol.classList.add('sqs-col-10', 'span-10')
+              }
+
+              rowCols.forEach((col) => {
+                if (col === heroTextCol) return
+
+                const hasMeaningfulContent = col.querySelector(
+                  '.sqs-block-image, .sqs-video-wrapper, iframe, video, h1, h2, h3, h4, h5, h6, p, ul, ol, blockquote'
+                )
+                const hasSpacer = col.querySelector('.spacer-block, .sqs-block-spacer')
+                const isEmptySpacerCol = !hasMeaningfulContent && !!hasSpacer
+
+                if (isEmptySpacerCol && col.classList.contains('sqs-col-2')) {
+                  col.remove()
+                }
+              })
             }
           })
         }
@@ -1451,29 +2854,6 @@ export default function LegacyProjectContent({ path }) {
               titleRow.appendChild(heroHeading)
 
               if (heroLogoImage) {
-                const logoFigure = doc.createElement('figure')
-                logoFigure.className = 'emotech-hero-logo'
-
-                const logoAlt = (heroLogoImage.getAttribute('alt') || '').trim() || 'Emotech logo'
-                const lightLogo = doc.createElement('img')
-                lightLogo.className = 'emotech-logo-asset emotech-logo-asset--light'
-                lightLogo.setAttribute('src', '/assets/emotech/emotech-logo-black.png')
-                lightLogo.setAttribute('alt', logoAlt)
-                lightLogo.setAttribute('loading', 'eager')
-                lightLogo.setAttribute('decoding', 'async')
-
-                const darkLogo = doc.createElement('img')
-                darkLogo.className = 'emotech-logo-asset emotech-logo-asset--dark'
-                darkLogo.setAttribute('src', '/assets/emotech/emotech-logo-white.png')
-                darkLogo.setAttribute('alt', '')
-                darkLogo.setAttribute('aria-hidden', 'true')
-                darkLogo.setAttribute('loading', 'eager')
-                darkLogo.setAttribute('decoding', 'async')
-
-                logoFigure.appendChild(lightLogo)
-                logoFigure.appendChild(darkLogo)
-                titleRow.appendChild(logoFigure)
-
                 const sourceLogoBlock = heroLogoImage.closest('.sqs-block')
                 const sourceLogoCol = sourceLogoBlock?.closest('.col')
                 const sourceLogoRow = sourceLogoBlock?.closest('.sqs-row')
@@ -1548,6 +2928,763 @@ export default function LegacyProjectContent({ path }) {
               anchorRow.insertAdjacentElement('beforebegin', rebuiltRow)
               sourceRows.forEach((row) => row.remove())
             }
+          }
+        }
+
+        if (slug === 'siemens') {
+          const normalizeSiemensText = (value = '') => value.replace(/\s+/g, ' ').trim().toLowerCase()
+
+          const heroHeading = Array.from(mainContent.querySelectorAll('h1')).find((node) =>
+            normalizeSiemensText(node.textContent || '').startsWith('siemens healthineers')
+          )
+          if (heroHeading) {
+            heroHeading.classList.add('siemens-main-title')
+            const heroRow = heroHeading.closest('.sqs-row')
+            heroRow?.classList.add('siemens-hero-row')
+            heroHeading.closest('.col')?.classList.add('siemens-hero-title-col')
+          }
+
+          const heroLogos = Array.from(mainContent.querySelectorAll('.sqs-block-image img')).filter((img, index) => {
+            if (index > 8) return false
+            const refs = `${img.getAttribute('src') || ''} ${img.getAttribute('data-src') || ''} ${
+              img.getAttribute('data-image') || ''
+            }`.toLowerCase()
+            return refs.includes('siemens_healthineers_logo') || refs.includes('ittlogo_new')
+          })
+
+          heroLogos.forEach((logo) => {
+            const refs = `${logo.getAttribute('src') || ''} ${logo.getAttribute('data-src') || ''} ${
+              logo.getAttribute('data-image') || ''
+            }`.toLowerCase()
+            const block = logo.closest('.sqs-block-image')
+            if (!block) return
+
+            block.classList.add('siemens-hero-logo')
+            if (refs.includes('siemens_healthineers_logo')) block.classList.add('siemens-hero-logo--siemens')
+            if (refs.includes('ittlogo_new')) block.classList.add('siemens-hero-logo--think-tank')
+
+            const logoCol = block.closest('.col')
+            logoCol?.classList.add('siemens-hero-logo-col')
+            logoCol?.closest('.sqs-row')?.classList.add('siemens-hero-row')
+          })
+
+          const responsibilityHeading = Array.from(mainContent.querySelectorAll('h2, h3')).find((heading) =>
+            normalizeSiemensText(heading.textContent || '').includes('my responsibilities range from')
+          )
+          if (responsibilityHeading) {
+            responsibilityHeading.textContent = 'My responsibility'
+            responsibilityHeading.classList.add('siemens-responsibility-heading')
+          }
+
+          mainContent.querySelectorAll('p, li, blockquote').forEach((node) => {
+            node.classList.add('siemens-full-width-copy')
+          })
+
+          const strategyImage = Array.from(mainContent.querySelectorAll('.sqs-block-image img')).find((img) => {
+            const refs = `${img.getAttribute('src') || ''} ${img.getAttribute('data-src') || ''} ${
+              img.getAttribute('data-image') || ''
+            }`.toLowerCase()
+            return refs.includes('frame%2b2.jpg') || refs.includes('frame+2.jpg')
+          })
+          if (strategyImage) {
+            const strategyNoBgAsset = '/site-pages/siemens/images/frame-2-no-bg.png'
+            strategyImage.setAttribute('src', strategyNoBgAsset)
+            strategyImage.setAttribute('data-image', strategyNoBgAsset)
+            strategyImage.setAttribute('data-src', strategyNoBgAsset)
+            strategyImage.removeAttribute('srcset')
+            strategyImage.closest('.sqs-block-image')?.classList.add('siemens-strategy-map')
+          }
+
+          const roadmapHeading = Array.from(mainContent.querySelectorAll('h2, h3, p')).find((node) =>
+            normalizeSiemensText(node.textContent || '').includes('itt roadmap')
+          )
+          if (roadmapHeading) {
+            roadmapHeading.textContent = 'ITT Roadmap'
+            roadmapHeading.classList.add('siemens-roadmap-heading')
+          }
+
+          const roadmapLocationImage = Array.from(mainContent.querySelectorAll('img')).find((img) => {
+            const refs = `${img.getAttribute('data-image') || ''} ${img.getAttribute('data-src') || ''} ${
+              img.getAttribute('src') || ''
+            }`.toLowerCase()
+            return refs.includes('locations-and-regional-headquarters')
+          })
+
+          const roadmapMethodologyImage = Array.from(mainContent.querySelectorAll('img')).find((img) => {
+            const refs = `${img.getAttribute('data-image') || ''} ${img.getAttribute('data-src') || ''} ${
+              img.getAttribute('src') || ''
+            }`.toLowerCase()
+            return refs.includes('methodology_')
+          })
+
+          const roadmapLocationUrl =
+            roadmapLocationImage &&
+            rewriteAssetUrl(
+              roadmapLocationImage.getAttribute('data-image') ||
+                roadmapLocationImage.getAttribute('data-src') ||
+                roadmapLocationImage.getAttribute('src')
+            )
+
+          const roadmapMethodologyUrl =
+            roadmapMethodologyImage &&
+            rewriteAssetUrl(
+              roadmapMethodologyImage.getAttribute('data-image') ||
+                roadmapMethodologyImage.getAttribute('data-src') ||
+                roadmapMethodologyImage.getAttribute('src')
+            )
+
+          if (
+            roadmapHeading &&
+            roadmapLocationUrl &&
+            roadmapMethodologyUrl &&
+            !mainContent.querySelector('.siemens-roadmap-gallery-stack')
+          ) {
+            const headingBlock = roadmapHeading.closest('.sqs-block')
+            const roadmapContainer = doc.createElement('div')
+            roadmapContainer.className = 'siemens-roadmap-gallery-stack'
+            roadmapContainer.innerHTML =
+              '<figure class="siemens-roadmap-image siemens-roadmap-image--locations">' +
+              '<img src="' +
+              roadmapLocationUrl +
+              '" alt="Locations and regional headquarters roadmap" loading="lazy" decoding="async" />' +
+              '</figure>' +
+              '<figure class="siemens-roadmap-image siemens-roadmap-image--methodology">' +
+              '<img src="' +
+              roadmapMethodologyUrl +
+              '" alt="Innovation Think Tank methodology roadmap" loading="lazy" decoding="async" />' +
+              '</figure>'
+
+            if (headingBlock) {
+              headingBlock.insertAdjacentElement('afterend', roadmapContainer)
+            } else {
+              roadmapHeading.insertAdjacentElement('afterend', roadmapContainer)
+            }
+          }
+
+          const roadmapGalleryBlocks = Array.from(mainContent.querySelectorAll('.sqs-block-gallery')).filter((gallery) => {
+            const refs = `${gallery.innerHTML}`.toLowerCase()
+            return refs.includes('methodology_') || refs.includes('locations-and-regional-headquarters')
+          })
+          roadmapGalleryBlocks.forEach((gallery) => {
+            gallery.classList.add('siemens-roadmap-gallery-original')
+          })
+        }
+
+        if (slug === 'passion') {
+          const normalizePassionText = (value = '') =>
+            value
+              .replace(/\s+/g, ' ')
+              .replace(/&amp;/g, '&')
+              .trim()
+              .toLowerCase()
+
+          const hasMeaningfulColumnContent = (col) =>
+            !!col?.querySelector(
+              '.sqs-block-image, .sqs-video-wrapper, iframe, video, h1, h2, h3, h4, h5, h6, p, ul, ol, blockquote'
+            )
+
+          const pruneSpacerColumns = (row) => {
+            if (!row) return
+            const directCols = Array.from(row.children).filter((child) => child.classList.contains('col'))
+            directCols.forEach((col) => {
+              if (!hasMeaningfulColumnContent(col)) col.remove()
+            })
+          }
+
+          const flattenTextRow = (row) => {
+            if (!row) return
+            row.classList.add('passion-single-column-row')
+            pruneSpacerColumns(row)
+            row.querySelectorAll('.sqs-row').forEach((nestedRow) => {
+              nestedRow.classList.add('passion-nested-single-column-row')
+              pruneSpacerColumns(nestedRow)
+            })
+          }
+
+          const getImageRef = (img) =>
+            `${img.getAttribute('src') || ''} ${img.getAttribute('data-src') || ''} ${img.getAttribute('data-image') || ''}`.toLowerCase()
+
+          const findRowByKeywords = (keywords) =>
+            Array.from(mainContent.querySelectorAll('.sqs-row')).find((row) => {
+              const rowText = normalizePassionText(row.textContent || '')
+              return keywords.every((keyword) => rowText.includes(keyword))
+            })
+
+          const findHeadingByPrefixes = (prefixes) =>
+            Array.from(mainContent.querySelectorAll('h2, h3')).find((node) => {
+              const normalized = normalizePassionText(node.textContent || '')
+              return prefixes.some((prefix) => normalized.startsWith(prefix))
+            })
+
+          const createSplitRow = ({ rowClass, textBlock, mediaBlock, anchorRow, extraRows = [] }) => {
+            if (!rowClass || !textBlock || !mediaBlock || !anchorRow) return null
+            if (mainContent.querySelector(`.${rowClass}`)) return null
+
+            const splitRow = doc.createElement('div')
+            splitRow.className = `row sqs-row passion-split-row ${rowClass}`
+
+            const textCol = doc.createElement('div')
+            textCol.className = 'col passion-split-col passion-split-col--text'
+
+            const mediaCol = doc.createElement('div')
+            mediaCol.className = 'col passion-split-col passion-split-col--media'
+
+            textCol.appendChild(textBlock)
+            mediaCol.appendChild(mediaBlock)
+            splitRow.append(textCol, mediaCol)
+
+            anchorRow.insertAdjacentElement('beforebegin', splitRow)
+
+            Array.from(new Set([anchorRow, ...extraRows]))
+              .filter(Boolean)
+              .forEach((row) => {
+                if (row !== splitRow) row.remove()
+              })
+
+            return splitRow
+          }
+
+          const removeFollowingSiblings = (node) => {
+            if (!node) return
+            let cursor = node.nextElementSibling
+            while (cursor) {
+              const nextCursor = cursor.nextElementSibling
+              cursor.remove()
+              cursor = nextCursor
+            }
+          }
+
+          const removeNodeAndFollowingSiblings = (node) => {
+            if (!node) return
+            removeFollowingSiblings(node)
+            node.remove()
+          }
+
+          const decorativeStripImages = Array.from(mainContent.querySelectorAll('.sqs-block-image img')).filter((img) => {
+            const ref = getImageRef(img)
+            return ref.includes('frame%2b1.jpg') || ref.includes('frame+1.jpg')
+          })
+          decorativeStripImages.forEach((img) => {
+            img.closest('.sqs-block')?.remove()
+          })
+
+          const sectionLabelRewrites = [
+            { key: 'problem', matcher: /^the problem\b/, label: 'The problem' },
+            { key: 'inspiration', matcher: /^inspiration\b/, label: 'Inspiration' },
+            { key: 'solution', matcher: /^solution\b/, label: 'Solution' },
+            { key: 'process', matcher: /^process\b/, label: 'Process' },
+            { key: 'research', matcher: /^research\b/, label: 'Research' },
+            { key: 'literature', matcher: /^literature\b/, label: 'Literature' },
+            { key: 'interview', matcher: /^interview\b/, label: 'Interview' },
+            { key: 'consulting', matcher: /^consulting\b/, label: 'Consulting' },
+            { key: 'ideation-synthesis', matcher: /^ideation\s*&\s*synth/i, label: 'Ideation and synthesis' },
+            { key: 'ideation', matcher: /^ideation\b/, label: 'Ideation' },
+            { key: 'persona', matcher: /^persona\b/, label: 'Persona' },
+            { key: 'user-journey', matcher: /^user journey\b/, label: 'User journey' },
+            { key: 'design', matcher: /^design\b/, label: 'Design' },
+            { key: 'experience', matcher: /^experience\b/, label: 'Experience' },
+            { key: 'takeaways', matcher: /^takeaways\b/, label: 'Takeaways' },
+          ]
+          const hiddenSectionLabels = new Set([
+            'problem',
+            'inspiration',
+            'solution',
+            'research',
+            'literature',
+            'interview',
+            'consulting',
+            'ideation',
+            'persona',
+            'user-journey',
+            'design',
+            'experience',
+            'takeaways',
+          ])
+
+          mainContent.querySelectorAll('h2, h3, p').forEach((node) => {
+            const rawText = (node.textContent || '').replace(/\s+/g, ' ').trim()
+            if (!rawText) return
+            const normalized = normalizePassionText(rawText)
+            const matched = sectionLabelRewrites.find((rule) => rule.matcher.test(normalized))
+            if (!matched) return
+
+            if (hiddenSectionLabels.has(matched.key)) {
+              node.remove()
+              return
+            }
+
+            node.textContent = matched.label
+            node.classList.add('passion-section-label', `passion-section-label--${matched.key}`)
+            node.style.removeProperty('text-align')
+          })
+
+          const ideationSynthesisLabel = mainContent.querySelector('.passion-section-label--ideation-synthesis')
+          if (ideationSynthesisLabel) {
+            const ideationSynthesisBlock = ideationSynthesisLabel.closest('.sqs-block')
+            const ideationSynthesisSupportingLine = ideationSynthesisBlock
+              ? Array.from(ideationSynthesisBlock.querySelectorAll('h2, h3, p')).find((node) => {
+                  if (node === ideationSynthesisLabel) return false
+                  const normalized = normalizePassionText(node.textContent || '')
+                  return (
+                    normalized.startsWith('diverging to address possibilities') ||
+                    normalized.startsWith('divergent to address possibilities')
+                  )
+                })
+              : null
+
+            ideationSynthesisLabel.textContent = 'Ideation and synthesis: divergent to address possibilities'
+            if (ideationSynthesisSupportingLine) ideationSynthesisSupportingLine.remove()
+          }
+
+          const passionMainTitle = Array.from(mainContent.querySelectorAll('h1')).find((node) =>
+            normalizePassionText(node.textContent || '').startsWith('pass')
+          )
+          if (passionMainTitle) {
+            passionMainTitle.classList.add('passion-main-title')
+          }
+
+          const introParagraph = Array.from(mainContent.querySelectorAll('p')).find((node) =>
+            normalizePassionText(node.textContent || '').startsWith('our team participated')
+          )
+          if (introParagraph) {
+            introParagraph.classList.add('passion-intro-copy', 'passion-full-width-copy')
+            introParagraph.innerHTML = introParagraph.innerHTML.replace(/_{6,}/g, '<br><br>')
+          }
+
+          const teamMetaParagraph = Array.from(mainContent.querySelectorAll('p')).find((node) =>
+            normalizePassionText(node.textContent || '').startsWith('team member')
+          )
+          if (teamMetaParagraph) {
+            teamMetaParagraph.classList.add('passion-team-meta')
+          }
+
+          mainContent.querySelectorAll('p, li, blockquote').forEach((node) => {
+            node.classList.add('passion-full-width-copy')
+          })
+
+          const researchConsultingParagraph = Array.from(mainContent.querySelectorAll('p')).find((node) => {
+            const normalized = normalizePassionText(node.textContent || '')
+            return (
+              normalized.startsWith('on the mid-presentations with the professional group') ||
+              normalized.startsWith('on the mid-presentation with the professional group')
+            )
+          })
+          if (researchConsultingParagraph) {
+            researchConsultingParagraph.remove()
+          }
+
+          mainContent.querySelectorAll('.sqs-row').forEach((row) => {
+            const hasMedia = !!row.querySelector('.sqs-block-image, .sqs-video-wrapper, iframe, video')
+            const hasText = !!row.querySelector('h1, h2, h3, h4, h5, h6, p, ul, ol, blockquote')
+            if (!hasText || hasMedia) return
+            flattenTextRow(row)
+          })
+
+          const processHeading = Array.from(mainContent.querySelectorAll('h2, h3, p')).find((node) =>
+            normalizePassionText(node.textContent || '').startsWith('process')
+          )
+          if (processHeading) {
+            processHeading.classList.add('passion-process-heading')
+            processHeading.closest('.sqs-row')?.classList.add('passion-process-heading-row')
+          }
+
+          const processImage = Array.from(mainContent.querySelectorAll('.sqs-block-image img')).find((img) =>
+            getImageRef(img).includes('frame+1.png')
+          )
+          if (processImage) {
+            processImage.closest('.sqs-block-image')?.classList.add('passion-process-media', 'passion-no-card-media')
+          }
+
+          const researchDiagram = Array.from(mainContent.querySelectorAll('.sqs-block-image img')).find((img) =>
+            getImageRef(img).includes('dt-3-design_thinking+1.png')
+          )
+          if (researchDiagram) {
+            researchDiagram.closest('.sqs-block-image')?.classList.add('passion-research-diagram', 'passion-no-card-media')
+          }
+
+          const researchHeading = findHeadingByPrefixes(['understanding barriers to make adopable and applicable insights'])
+          if (researchHeading && researchDiagram) {
+            const researchSplitRow = createSplitRow({
+              rowClass: 'passion-split-row--research',
+              textBlock: researchHeading.closest('.sqs-block'),
+              mediaBlock: researchDiagram.closest('.sqs-block-image'),
+              anchorRow: researchHeading.closest('.sqs-row'),
+              extraRows: [researchDiagram.closest('.sqs-row')],
+            })
+            if (researchSplitRow) {
+              researchSplitRow.classList.add('passion-section-gap-row', 'passion-tight-heading-body')
+              researchSplitRow.style.setProperty('display', 'flex', 'important')
+              researchSplitRow.style.setProperty('flex-wrap', 'nowrap', 'important')
+              researchSplitRow.style.setProperty('align-items', 'flex-start', 'important')
+              researchSplitRow.style.setProperty('gap', 'clamp(14px, 1.7vw, 24px)', 'important')
+
+              const researchTextCol = researchSplitRow.querySelector('.passion-split-col--text')
+              const researchMediaCol = researchSplitRow.querySelector('.passion-split-col--media')
+
+              if (researchTextCol) {
+                researchTextCol.style.setProperty('flex', '0 0 70%', 'important')
+                researchTextCol.style.setProperty('max-width', '70%', 'important')
+              }
+              if (researchMediaCol) {
+                researchMediaCol.style.setProperty('flex', '0 0 30%', 'important')
+                researchMediaCol.style.setProperty('max-width', '30%', 'important')
+              }
+            }
+          }
+
+          const interviewGif = Array.from(mainContent.querySelectorAll('.sqs-block-image img')).find((img) =>
+            getImageRef(img).includes('ezgif-3-c3978e5cad31.gif')
+          )
+          if (interviewGif) {
+            interviewGif.closest('.sqs-block-image')?.classList.add('passion-interview-gif-media')
+          }
+
+          const interviewHeading = findHeadingByPrefixes([
+            'lack of physical exercises and inter-generational bonding further trigger unhealthy lifestyle',
+            'lack of physical exercises and inter-generational bonding',
+            'lack of physical exercise and intergenerational bonding',
+          ])
+          const interviewRow =
+            interviewHeading?.closest('.sqs-row') ||
+            findRowByKeywords(['lack of physical exercises and inter-generational bonding'])
+          if (interviewRow) {
+            interviewRow.classList.add(
+              'passion-interview-row',
+              'passion-section-gap-row',
+              'passion-tight-heading-body',
+              'passion-interview-row--spaced'
+            )
+          }
+
+          const ideationConvergeImage = Array.from(mainContent.querySelectorAll('.sqs-block-image img')).find((img) =>
+            getImageRef(img).includes('dt-2-converge_diverge+1.png')
+          )
+          if (ideationConvergeImage) {
+            ideationConvergeImage.closest('.sqs-block-image')?.classList.add('passion-ideation-diagram', 'passion-no-card-media')
+          }
+
+          if (ideationSynthesisLabel && ideationConvergeImage) {
+            const ideationSplitRow = createSplitRow({
+              rowClass: 'passion-split-row--ideation',
+              textBlock: ideationSynthesisLabel.closest('.sqs-block'),
+              mediaBlock: ideationConvergeImage.closest('.sqs-block-image'),
+              anchorRow: ideationSynthesisLabel.closest('.sqs-row'),
+              extraRows: [ideationConvergeImage.closest('.sqs-row')],
+            })
+            if (ideationSplitRow) {
+              ideationSplitRow.classList.add('passion-section-gap-row', 'passion-tight-heading-body')
+              ideationSplitRow.style.setProperty('display', 'flex', 'important')
+              ideationSplitRow.style.setProperty('flex-wrap', 'nowrap', 'important')
+              ideationSplitRow.style.setProperty('align-items', 'flex-start', 'important')
+              ideationSplitRow.style.setProperty('gap', 'clamp(14px, 1.7vw, 24px)', 'important')
+
+              const ideationTextCol = ideationSplitRow.querySelector('.passion-split-col--text')
+              const ideationMediaCol = ideationSplitRow.querySelector('.passion-split-col--media')
+
+              if (ideationTextCol) {
+                ideationTextCol.style.setProperty('flex', '0 0 70%', 'important')
+                ideationTextCol.style.setProperty('max-width', '70%', 'important')
+              }
+              if (ideationMediaCol) {
+                ideationMediaCol.style.setProperty('flex', '0 0 30%', 'important')
+                ideationMediaCol.style.setProperty('max-width', '30%', 'important')
+              }
+            }
+          }
+
+          const brainstormImage = Array.from(mainContent.querySelectorAll('.sqs-block-image img')).find((img) =>
+            getImageRef(img).includes('brainstorm.jpg')
+          )
+          if (brainstormImage) {
+            brainstormImage
+              .closest('.sqs-block-image')
+              ?.classList.add('passion-ideation-diagram', 'passion-no-card-media', 'passion-brainstorm-media')
+          }
+
+          const brainstormHeading = findHeadingByPrefixes([
+            'brainstorm and affinity daigram to sort out our initial ideas',
+            'brainstorm and affinity diagram to sort out our initial ideas',
+          ])
+          if (brainstormHeading) {
+            brainstormHeading.closest('.sqs-row')?.classList.add('passion-brainstorm-row-spaced')
+          }
+
+          const personaIllustration = Array.from(mainContent.querySelectorAll('.sqs-block-image img')).find((img) =>
+            getImageRef(img).includes('seniro_people.jpg')
+          )
+          if (personaIllustration) {
+            personaIllustration.closest('.sqs-block')?.remove()
+          }
+
+          const personaMainImage = Array.from(mainContent.querySelectorAll('.sqs-block-image img')).find((img) =>
+            getImageRef(img).includes('persona-zetes-chang.jpg')
+          )
+          if (personaMainImage) {
+            const personaLightboxButton = personaMainImage.closest('button.sqs-block-image-button')
+            const personaImageWrapper = personaLightboxButton?.querySelector('.image-block-wrapper')
+            if (personaLightboxButton) {
+              if (personaImageWrapper) {
+                personaLightboxButton.replaceWith(personaImageWrapper)
+              } else {
+                personaLightboxButton.replaceWith(personaMainImage)
+              }
+            }
+
+            personaMainImage
+              .closest('.sqs-block-image')
+              ?.querySelectorAll('.v6-visually-hidden')
+              .forEach((node) => node.remove())
+
+            personaMainImage.closest('.sqs-block-image')?.classList.add('passion-persona-main-media', 'passion-no-card-media')
+          }
+
+          const personaHeading = findHeadingByPrefixes(['our primary stakeholders are seniors live in isolation'])
+          if (personaHeading) {
+            personaHeading.closest('.sqs-row')?.classList.add('passion-section-gap-row', 'passion-tight-heading-body')
+          }
+
+          const userJourneyTitle = findHeadingByPrefixes(['from indoors to grocery stores and outdoors'])
+
+          const happyJourneyImage = Array.from(mainContent.querySelectorAll('.sqs-block-image img')).find((img) =>
+            getImageRef(img).includes('happy+bunch+user+interface.png')
+          )
+          if (happyJourneyImage) {
+            happyJourneyImage.closest('.sqs-block')?.remove()
+          }
+
+          const styleboardImage = Array.from(mainContent.querySelectorAll('.sqs-block-image img')).find((img) =>
+            getImageRef(img).includes('asset%25252b1%252525402x.jpg')
+          )
+          if (styleboardImage) {
+            styleboardImage.closest('.sqs-block-image')?.classList.add('passion-styleboard-media', 'passion-no-card-media')
+          }
+
+          if (userJourneyTitle && styleboardImage) {
+            const styleboardBlock = styleboardImage.closest('.sqs-block-image')
+            const userJourneySplitRow = createSplitRow({
+              rowClass: 'passion-split-row--user-journey',
+              textBlock: userJourneyTitle.closest('.sqs-block'),
+              mediaBlock: styleboardBlock,
+              anchorRow: userJourneyTitle.closest('.sqs-row'),
+              extraRows: [styleboardBlock?.closest('.sqs-row')],
+            })
+            if (userJourneySplitRow) {
+              userJourneySplitRow.classList.add('passion-section-gap-row', 'passion-tight-heading-body')
+            }
+            styleboardBlock?.classList.add('passion-user-journey-storyboard-media')
+          }
+
+          const designFrameImage = Array.from(mainContent.querySelectorAll('.sqs-block-image img')).find((img) =>
+            getImageRef(img).includes('layer+1.jpg')
+          )
+          const designFrameBlock = designFrameImage?.closest('.sqs-block-image') || null
+          if (designFrameImage) {
+            const designFrameCutoutAsset = '/site-pages/pass-i-on/images/layer-1-cutout.png'
+            designFrameImage.setAttribute('src', designFrameCutoutAsset)
+            designFrameImage.setAttribute('data-image', designFrameCutoutAsset)
+            designFrameImage.setAttribute('data-src', designFrameCutoutAsset)
+            designFrameImage.setAttribute('data-original', designFrameCutoutAsset)
+            designFrameImage.setAttribute('sizes', '100vw')
+            designFrameImage.removeAttribute('srcset')
+            designFrameBlock?.classList.add('passion-design-frame-media', 'passion-no-card-media')
+          }
+
+          const designHeading = findHeadingByPrefixes(['frame user journey with task anatomy'])
+          if (designHeading) {
+            designHeading.closest('.sqs-row')?.classList.add('passion-section-gap-row', 'passion-tight-heading-body')
+          }
+          if (designHeading && designFrameBlock) {
+            const designHeadingBlock = designHeading.closest('.sqs-block')
+            const designHeadingRow = designHeading.closest('.sqs-row')
+            const originalDesignFrameRow = designFrameBlock.closest('.sqs-row')
+            const designReferenceParagraph = designHeadingBlock
+              ? Array.from(designHeadingBlock.querySelectorAll('p')).find((node) =>
+                  normalizePassionText(node.textContent || '').startsWith(
+                    'we started user research from literature reviews focusing on the cause of dementia'
+                  )
+                )
+              : null
+
+            if (designReferenceParagraph) {
+              designReferenceParagraph.insertAdjacentElement('afterend', designFrameBlock)
+            } else if (designHeadingBlock) {
+              designHeadingBlock.insertAdjacentElement('afterend', designFrameBlock)
+            }
+
+            if (
+              originalDesignFrameRow &&
+              originalDesignFrameRow !== designHeadingRow &&
+              !originalDesignFrameRow.querySelector(
+                '.sqs-block-image, .sqs-video-wrapper, iframe, video, h1, h2, h3, h4, h5, h6, p, ul, ol, blockquote'
+              )
+            ) {
+              originalDesignFrameRow.remove()
+            }
+          }
+
+          const decorativeTakeawayImage = Array.from(mainContent.querySelectorAll('.sqs-block-image img')).find((img) =>
+            getImageRef(img).includes('humaaans+space.png')
+          )
+          if (decorativeTakeawayImage) {
+            decorativeTakeawayImage.closest('.sqs-block')?.remove()
+          }
+
+          const problemRow = findRowByKeywords(['how might we motivate and engage seniors with healthy lifestyle'])
+          const inspirationHeading = findHeadingByPrefixes([
+            'engaged with bi-directional trasure hunt games as proactive motivation',
+          ])
+          const solutionHeading = findHeadingByPrefixes([
+            'cultivate healthy lifestyle through completion of meaningful tasks',
+          ])
+          let inspirationRow = inspirationHeading?.closest('.sqs-row') || null
+          let solutionRow = solutionHeading?.closest('.sqs-row') || null
+          const literatureRow = findRowByKeywords([
+            'atherogenic diet and sedentary lifestyle are two contributing factors for dementia',
+          ])
+
+          if (inspirationRow) {
+            inspirationRow.remove()
+            inspirationRow = null
+          }
+          if (solutionRow) {
+            solutionRow.remove()
+            solutionRow = null
+          }
+
+          ;[problemRow, inspirationRow, solutionRow, literatureRow].forEach((row) => {
+            if (row) flattenTextRow(row)
+          })
+          ;[problemRow, inspirationRow, solutionRow].forEach((row) => {
+            if (row) row.classList.add('passion-overview-row', 'passion-tight-heading-body')
+          })
+          ;[inspirationRow, solutionRow].forEach((row) => {
+            if (row) row.classList.add('passion-overview-row--spaced')
+          })
+          if (literatureRow) {
+            literatureRow.classList.add('passion-tight-heading-body', 'passion-section-gap-row', 'passion-literature-row-spaced')
+          }
+
+          const consultingHeading = Array.from(mainContent.querySelectorAll('h2, h3, p')).find((node) =>
+            normalizePassionText(node.textContent || '').startsWith('how might this solution also benefit')
+          )
+          if (consultingHeading) {
+            consultingHeading
+              .closest('.sqs-row')
+              ?.classList.add('passion-consulting-row', 'passion-section-gap-row', 'passion-tight-heading-body')
+          }
+
+          const consultingGallery = mainContent.querySelector('.sqs-block-gallery')
+          if (consultingGallery && !mainContent.querySelector('.passion-consulting-carousel')) {
+            const urls = Array.from(consultingGallery.querySelectorAll('img'))
+              .map((img) => img.getAttribute('data-image') || img.getAttribute('data-src') || img.getAttribute('src'))
+              .filter(Boolean)
+              .map((url) => rewriteAssetUrl(url))
+
+            const uniqueUrls = Array.from(new Set(urls))
+            if (uniqueUrls.length) {
+              const itemsHtml = [...uniqueUrls, ...uniqueUrls]
+                .map(
+                  (url, index) =>
+                    '<figure class="passion-consulting-item"><img src="' +
+                    url +
+                    '" alt="Consulting workshop ' +
+                    ((index % uniqueUrls.length) + 1) +
+                    '" loading="lazy" decoding="async" /></figure>'
+                )
+                .join('')
+
+              consultingGallery.classList.add('passion-consulting-gallery')
+              consultingGallery.innerHTML =
+                '<div class="passion-consulting-carousel" role="region" aria-label="Consulting image carousel"><div class="passion-consulting-track">' +
+                itemsHtml +
+                '</div></div>'
+            }
+          }
+
+          const taskHeadings = Array.from(mainContent.querySelectorAll('h2')).filter((heading) => {
+            const text = normalizePassionText(heading.textContent || '')
+            return text.startsWith('select task') || text.startsWith('set task') || text.startsWith('accomplish task')
+          })
+
+          const taskBlocks = taskHeadings.reduce((acc, heading) => {
+            const headingText = normalizePassionText(heading.textContent || '')
+            const key = headingText.startsWith('select task')
+              ? 'select task'
+              : headingText.startsWith('set task')
+                ? 'set task'
+                : 'accomplish task'
+
+            heading.textContent =
+              key === 'select task' ? 'Select task' : key === 'set task' ? 'Set task' : 'Accomplish task'
+            heading.style.removeProperty('text-align')
+
+            const row = heading.closest('.sqs-row')
+            const textBlock = heading.closest('.sqs-block')
+            const imageBlock = row
+              ? Array.from(row.querySelectorAll('.sqs-block-image')).find((block) => block.querySelector('img'))
+              : null
+            if (textBlock && imageBlock && row) {
+              acc[key] = { row, textBlock, imageBlock }
+            }
+            return acc
+          }, {})
+
+          const taskOrder = ['select task', 'set task', 'accomplish task']
+          const hasAllTaskBlocks = taskOrder.every((key) => !!taskBlocks[key])
+          if (hasAllTaskBlocks && !mainContent.querySelector('.passion-task-cards-row')) {
+            const sourceRows = Array.from(new Set(taskOrder.map((key) => taskBlocks[key].row))).filter(Boolean)
+            const anchorRow = sourceRows[0]
+
+            if (anchorRow) {
+              const rebuiltRow = doc.createElement('div')
+              rebuiltRow.className = 'row sqs-row passion-task-cards-row'
+
+              taskOrder.forEach((key) => {
+                const item = taskBlocks[key]
+
+                const col = doc.createElement('div')
+                col.className = 'col sqs-col-3 span-3 passion-task-col'
+
+                const card = doc.createElement('div')
+                card.className = 'passion-task-card'
+
+                item.imageBlock.classList.add('passion-task-media')
+                item.textBlock.classList.add('passion-task-copy')
+                item.textBlock.querySelectorAll('p').forEach((paragraph) => paragraph.classList.add('passion-task-copy-paragraph'))
+
+                card.appendChild(item.imageBlock)
+                card.appendChild(item.textBlock)
+                col.appendChild(card)
+                rebuiltRow.appendChild(col)
+              })
+
+              anchorRow.insertAdjacentElement('beforebegin', rebuiltRow)
+              sourceRows.forEach((row) => row.remove())
+            }
+          }
+
+          const videoPrototypeHeading = findHeadingByPrefixes(['video prototype in real scenarios'])
+          if (videoPrototypeHeading) {
+            videoPrototypeHeading
+              .closest('.sqs-row')
+              ?.classList.add('passion-section-gap-row', 'passion-tight-heading-body', 'passion-video-heading-row')
+          }
+
+          const videoRow = Array.from(mainContent.querySelectorAll('.sqs-row')).find((row) => row.querySelector('.sqs-video-wrapper'))
+          if (videoRow) {
+            videoRow.classList.add('passion-video-row')
+            videoRow.querySelectorAll('.embed-block-wrapper').forEach((wrapper) => {
+              wrapper.style.removeProperty('padding-bottom')
+            })
+            removeFollowingSiblings(videoRow)
+          }
+
+          const techFeasibleHeading = findHeadingByPrefixes([
+            'why this apporach is technologically feasible',
+            'why this approach is technologically feasible',
+          ])
+          if (techFeasibleHeading) {
+            removeNodeAndFollowingSiblings(techFeasibleHeading.closest('.sqs-row') || techFeasibleHeading.closest('.sqs-block'))
           }
         }
 
@@ -1672,6 +3809,13 @@ export default function LegacyProjectContent({ path }) {
           }
         })
 
+        if (slug === 'bmw') {
+          mainContent.querySelectorAll('.bmw-industry-icon img, .bmw-game-icon img').forEach((img) => {
+            img.setAttribute('loading', 'eager')
+            img.setAttribute('fetchpriority', 'high')
+          })
+        }
+
         mainContent.querySelectorAll('.sqs-layout .sqs-row').forEach((row) => {
           const imageBlocks = Array.from(row.querySelectorAll('.sqs-block-image')).filter((node) =>
             node.querySelector('img')
@@ -1705,6 +3849,14 @@ export default function LegacyProjectContent({ path }) {
             } else if (resolved.pathname.startsWith('/')) {
               node.setAttribute('target', '_blank')
               node.setAttribute('rel', 'noreferrer')
+            }
+
+            const normalizedAnchorText = (node.textContent || '')
+              .replace(/\s+/g, ' ')
+              .trim()
+              .toLowerCase()
+            if (normalizedAnchorText === 'charting 3.0') {
+              node.textContent = 'Charting'
             }
           } catch {
             // Keep source href if parsing fails.
@@ -1757,13 +3909,17 @@ export default function LegacyProjectContent({ path }) {
     'legacy-project-content',
     isChartingPage && 'is-charting-page',
     isHedgingPage && 'is-hedging-page',
+    isGovtBondPage && 'is-govt-bond-page',
     isSiriPage && 'is-siri-page',
     isWordsPage && 'is-words-page',
     isFadedPage && 'is-faded-page',
     isBmwPage && 'is-bmw-page',
+    isUsageMetricsPage && 'is-usage-metrics-page',
     isEmotechPage && 'is-emotech-page',
+    isSiemensPage && 'is-siemens-page',
     isInterringPage && 'is-interring-page',
     isTapsonicPage && 'is-tapsonic-page',
+    isPassionPage && 'is-passion-page',
   ]
     .filter(Boolean)
     .join(' ')

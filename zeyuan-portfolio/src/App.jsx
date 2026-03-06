@@ -8,9 +8,11 @@ const LegacyProjectContent = lazy(() => import('./components/LegacyProjectConten
 const normalizePath = (pathname) => pathname.replace(/\/+$/, '') || '/'
 const remapLegacyPath = (pathname) => {
   const normalized = normalizePath(pathname)
+  if (normalized === '/charting-3') return '/charting'
   if (normalized === '/microgame') return '/interring'
   if (normalized === '/tapsonics') return '/tapsonic'
   if (normalized === '/emotutor' || normalized === '/emotep') return '/emotech'
+  if (normalized === '/pass-i-on') return '/passion'
   return normalized
 }
 
@@ -30,7 +32,16 @@ const normalizeHref = (href) => {
 
 const isInternalPath = (href) => href.startsWith('/')
 
-function LandingContent({ trackRef }) {
+const shuffleItems = (items) => {
+  const next = [...items]
+  for (let i = next.length - 1; i > 0; i -= 1) {
+    const j = Math.floor(Math.random() * (i + 1))
+    ;[next[i], next[j]] = [next[j], next[i]]
+  }
+  return next
+}
+
+function LandingContent({ trackRef, featuredItems }) {
   return (
     <>
       <section className="hero">
@@ -42,7 +53,7 @@ function LandingContent({ trackRef }) {
 
       <section id="projects" className="section">
         <div className="card-track" role="list" ref={trackRef}>
-          {featured.map((item, index) => {
+          {featuredItems.map((item, index) => {
             const href = normalizeHref(item.href)
             const internal = isInternalPath(href)
             return (
@@ -93,13 +104,18 @@ export default function App() {
   const currentPathRaw = useMemo(() => normalizePath(window.location.pathname), [])
   const currentPath = useMemo(() => remapLegacyPath(currentPathRaw), [currentPathRaw])
   const showLegacyProjectPage = legacyProjectPaths.has(currentPath)
+  const shuffledFeatured = useMemo(() => shuffleItems(featured), [])
 
   useEffect(() => {
     let next = null
-    if (currentPathRaw === '/microgame') {
+    if (currentPathRaw === '/charting-3') {
+      next = `/charting${window.location.search}${window.location.hash}`
+    } else if (currentPathRaw === '/microgame') {
       next = `/interring${window.location.search}${window.location.hash}`
     } else if (currentPathRaw === '/tapsonics') {
       next = `/tapsonic${window.location.search}${window.location.hash}`
+    } else if (currentPathRaw === '/pass-i-on') {
+      next = `/passion${window.location.search}${window.location.hash}`
     }
     if (!next) return
     window.history.replaceState(null, '', next)
@@ -204,18 +220,23 @@ export default function App() {
       // Ignore storage errors in restricted contexts.
     }
 
-    document.documentElement.classList.remove('theme-dark', 'theme-light')
-    document.documentElement.classList.add(theme === 'dark' ? 'theme-dark' : 'theme-light')
-    document.body.classList.remove('theme-dark', 'theme-light')
-    document.body.classList.add(theme === 'dark' ? 'theme-dark' : 'theme-light')
-  }, [theme])
+    const themeClass = theme === 'dark' ? 'theme-dark' : 'theme-light'
+
+    document.documentElement.classList.remove('theme-dark', 'theme-light', 'is-project-page')
+    document.documentElement.classList.add(themeClass)
+    if (showLegacyProjectPage) document.documentElement.classList.add('is-project-page')
+
+    document.body.classList.remove('theme-dark', 'theme-light', 'is-project-page')
+    document.body.classList.add(themeClass)
+    if (showLegacyProjectPage) document.body.classList.add('is-project-page')
+  }, [theme, showLegacyProjectPage])
 
   return (
     <div
       ref={pageRef}
       className={`page ${theme === 'dark' ? 'theme-dark' : 'theme-light'}${
         sidebarOpen ? '' : ' sidebar-collapsed'
-      }${showLegacyProjectPage ? ' is-project-page' : ''}`}
+      }${showLegacyProjectPage ? ' is-project-page' : ''}${currentPath === '/passion' ? ' is-passion-route' : ''}`}
     >
       <div className="bg-grid" aria-hidden="true" />
       <div className="bg-glow" aria-hidden="true" />
@@ -293,7 +314,7 @@ export default function App() {
                 <LegacyProjectContent path={currentPath} />
               </Suspense>
             ) : (
-              <LandingContent trackRef={trackRef} />
+              <LandingContent trackRef={trackRef} featuredItems={shuffledFeatured} />
             )}
           </div>
         </section>

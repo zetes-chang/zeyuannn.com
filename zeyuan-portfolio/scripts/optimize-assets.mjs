@@ -48,6 +48,15 @@ const needsRefresh = async (sourcePath, outputPath) => {
 const toWebpPath = (filePath) => filePath.replace(/\.(png|jpe?g)$/i, '.webp')
 const toWebmPath = (filePath) => filePath.replace(/\.(mp4|mov|m4v)$/i, '.webm')
 
+const safeStat = async (filePath) => {
+  try {
+    return await fs.stat(filePath)
+  } catch (error) {
+    if (error?.code === 'ENOENT') return null
+    throw error
+  }
+}
+
 const optimizeImages = async (files) => {
   let converted = 0
   let skipped = 0
@@ -58,6 +67,12 @@ const optimizeImages = async (files) => {
     const extension = path.extname(filePath).toLowerCase()
     if (!IMAGE_EXTENSIONS.has(extension)) continue
 
+    const sourceStats = await safeStat(filePath)
+    if (!sourceStats) {
+      skipped += 1
+      continue
+    }
+
     const webpPath = toWebpPath(filePath)
     const shouldConvert = await needsRefresh(filePath, webpPath)
     if (!shouldConvert) {
@@ -65,11 +80,22 @@ const optimizeImages = async (files) => {
       continue
     }
 
-    const sourceStats = await fs.stat(filePath)
     bytesBefore += sourceStats.size
 
-    await sharp(filePath).rotate().webp({ quality: 78, effort: 4 }).toFile(webpPath)
-    const targetStats = await fs.stat(webpPath)
+    try {
+      await sharp(filePath).rotate().webp({ quality: 78, effort: 4 }).toFile(webpPath)
+    } catch (error) {
+      if (error?.code === 'ENOENT') {
+        skipped += 1
+        continue
+      }
+      throw error
+    }
+    const targetStats = await safeStat(webpPath)
+    if (!targetStats) {
+      skipped += 1
+      continue
+    }
     bytesAfter += targetStats.size
     converted += 1
   }
@@ -99,6 +125,12 @@ const optimizeVideos = async (files) => {
   let skipped = 0
 
   for (const filePath of candidates) {
+    const sourceStats = await safeStat(filePath)
+    if (!sourceStats) {
+      skipped += 1
+      continue
+    }
+
     const webmPath = toWebmPath(filePath)
     const shouldConvert = await needsRefresh(filePath, webmPath)
     if (!shouldConvert) {
