@@ -1,6 +1,19 @@
 {
   "routes": [
     {
+      "src": "/(.*)",
+      "has": [
+        {
+          "type": "host",
+          "value": "www.zeyuannn.com"
+        }
+      ],
+      "status": 308,
+      "headers": {
+        "Location": "https://zeyuannn.com/$1"
+      }
+    },
+    {
       "handle": "filesystem"
     },
     {
